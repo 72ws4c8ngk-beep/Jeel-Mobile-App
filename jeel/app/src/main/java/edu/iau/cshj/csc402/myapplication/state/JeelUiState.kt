@@ -9,6 +9,8 @@ import edu.iau.cshj.csc402.myapplication.ui.theme.*
 import edu.iau.cshj.csc402.myapplication.data.local.MentorProfile
 import org.json.JSONObject
 import edu.iau.cshj.csc402.myapplication.data.local.SessionEntity
+import edu.iau.cshj.csc402.myapplication.data.local.bookingTopic
+import edu.iau.cshj.csc402.myapplication.data.local.bookingNote
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -20,7 +22,7 @@ initialRole:String,
 initialName:String,
 initialEmail:String,
 initialRoute:String="home",
-initialProfile:Map<String,String> = emptyMap()
+private val initialProfile:Map<String,String> = emptyMap()
 ) {
     var role by mutableStateOf(initialRole)
     val isMentor get() = role == "Mentor"
@@ -31,7 +33,7 @@ initialProfile:Map<String,String> = emptyMap()
     var requestStates by mutableStateOf(listOf("Pending","Pending"))
     var sessionTab by mutableStateOf("Upcoming")
     var requestTab by mutableStateOf("Pending")
-    var currentSession by mutableStateOf("Career roadmap")
+    var currentSession by mutableStateOf("Mentorship session")
     var sessionPerson by mutableStateOf("")
     var cancelled by mutableStateOf(false)
     var mentorCompleted by mutableStateOf(false)
@@ -42,10 +44,25 @@ initialProfile:Map<String,String> = emptyMap()
     var selectedMentorSessions by mutableStateOf<List<SessionEntity>>(emptyList())
     var selectedRequestId by mutableIntStateOf(0)
     var menteeNames by mutableStateOf<Map<Int, String>>(emptyMap())
+    var menteeProfiles by mutableStateOf<Map<Int, Map<String, String>>>(emptyMap())
 
     var selectedSessionId by mutableIntStateOf(0)
     val selectedSession get() = (if (isMentor) mentorSessions else menteeSessions)
         .firstOrNull { it.sessionId == selectedSessionId }
+    val sessionCounterpartProfile get() = selectedSession?.let { booking ->
+        if (isMentor) menteeProfiles[booking.menteeId].orEmpty() else {
+            val raw = mentorProfiles.firstOrNull { it.mentorId == booking.mentorId }?.profileData.orEmpty()
+            runCatching { JSONObject(raw) }.getOrNull()?.let { json ->
+                json.keys().asSequence().associateWith { json.optString(it) }
+            }.orEmpty()
+        }
+    }.orEmpty()
+    val sessionCounterpartPhoto get() = validProfilePhoto(sessionCounterpartProfile["photo"])
+    val sessionCounterpartSubtitle get() = if (isMentor) {
+        (sessionCounterpartProfile["study"] ?: sessionCounterpartProfile["fieldOfStudy"]).orEmpty().ifBlank { "Mentee" }
+    } else {
+        (sessionCounterpartProfile["job"] ?: sessionCounterpartProfile["jobTitle"]).orEmpty().ifBlank { "Mentor" }
+    }
     var sessionSaving by mutableStateOf(false)
     var completeSelectedSession: () -> Unit = {}
     var submitSelectedReview: () -> Unit = {}
@@ -57,7 +74,8 @@ initialProfile:Map<String,String> = emptyMap()
             else mentorProfiles.firstOrNull { it.mentorId == booking.mentorId }?.fullName ?: "Mentor"
         sessionDate = booking.sessionDate
         sessionTime = booking.sessionTime
-        bookingNote = booking.notes
+        bookingNote = booking.bookingNote
+        currentSession = booking.bookingTopic
         rating = booking.rating ?: 0
         feedback = booking.feedback
         go("session")
@@ -81,38 +99,35 @@ initialProfile:Map<String,String> = emptyMap()
 
     fun applyProfile(values: Map<String, String>, fullName: String, accountEmail: String) {
         name = fullName; email = accountEmail
-        age = values["age"] ?: age; location = values["location"] ?: location
-        studyStage = values["stage"] ?: values["studyStage"] ?: studyStage; study = values["study"] ?: values["fieldOfStudy"] ?: study
-        university = values["university"] ?: university; careerGoal = values["goal"] ?: careerGoal
-        bio = values["bio"] ?: values["description"] ?: bio; industry = values["industry"] ?: industry
-        professionalTitle = values["job"] ?: values["jobTitle"] ?: professionalTitle; years = values["years"] ?: Regex("\\d+").find(values["experience"].orEmpty())?.value ?: years
-        fun tags(key: String, fallback: List<String>) = values[key]?.split("|", ",")?.map { it.trim() }?.filter { it.isNotBlank() } ?: fallback
-        skills = tags("skills", skills); interests = tags("interests", interests)
-        topics = tags("topics", topics); expertise = tags("expertise", tags("skills", expertise))
-        photo = values["photo"]?.toIntOrNull()?.takeIf { it in listOf(R.drawable.jeel_aisha, R.drawable.jeel_omar, R.drawable.jeel_leila) } ?: photo
+        age = values["age"].orEmpty(); location = values["location"].orEmpty()
+        studyStage = (values["stage"] ?: values["studyStage"]).orEmpty(); study = (values["study"] ?: values["fieldOfStudy"]).orEmpty()
+        university = values["university"].orEmpty(); careerGoal = values["goal"].orEmpty()
+        bio = (values["bio"] ?: values["description"]).orEmpty(); industry = values["industry"].orEmpty()
+        professionalTitle = (values["job"] ?: values["jobTitle"]).orEmpty(); years = (values["years"] ?: Regex("\\d+").find(values["experience"].orEmpty())?.value).orEmpty()
+        fun tags(key: String) = values[key]?.split("|", ",")?.map { it.trim() }?.filter { it.isNotBlank() }.orEmpty()
+        skills = tags("skills"); interests = tags("interests")
+        topics = tags("topics"); expertise = if (values.containsKey("expertise")) tags("expertise") else tags("skills")
+        photo = validProfilePhoto(values["photo"])
     }
 
     var savedMentors by mutableStateOf(listOf<Int>())
-    var name by mutableStateOf(initialName.ifBlank {
-        if(isMentor) "Dr. Omar Haddad" else "Aisha Rahman"
-    })
-    var email by mutableStateOf(initialEmail.ifBlank {
-        if(isMentor) "omar.haddad@gmail.com" else "aisha.rahman@gmail.com"
-    })
-    var age by mutableStateOf(initialProfile["age"] ?: if(isMentor) "58" else "22")
-    var studyStage by mutableStateOf(initialProfile["stage"] ?: "Final-year undergraduate")
-    var location by mutableStateOf("Riyadh, Saudi Arabia")
-    var study by mutableStateOf(initialProfile["study"] ?: "Computer Science")
-    var university by mutableStateOf(initialProfile["university"] ?: "King Saud University")
-    var careerGoal by mutableStateOf(initialProfile["goal"] ?: Goal)
-    var bio by mutableStateOf(initialProfile["bio"] ?: Bio)
-    var industry by mutableStateOf(initialProfile["industry"] ?: "Fintech")
-    var professionalTitle by mutableStateOf(initialProfile["job"] ?: "Retired Product Director")
-    var years by mutableStateOf(initialProfile["years"]?.removeSuffix(" years") ?: "28")
-    var interests by mutableStateOf(initialProfile["interests"]?.split("|") ?: listOf("Product management","Technology"))
-    var skills by mutableStateOf(initialProfile["skills"]?.split("|") ?: listOf("Product thinking","Interview skills"))
-    var topics by mutableStateOf(initialProfile["topics"]?.split("|") ?: listOf("Career roadmap","CV review"))
-    var expertise by mutableStateOf(initialProfile["skills"]?.split("|") ?: listOf("Product strategy","Leadership","Roadmapping"))
+    var name by mutableStateOf(initialName)
+    var email by mutableStateOf(initialEmail)
+    var age by mutableStateOf(initialProfile["age"].orEmpty())
+    var studyStage by mutableStateOf((initialProfile["stage"] ?: initialProfile["studyStage"]).orEmpty())
+    var location by mutableStateOf(initialProfile["location"].orEmpty())
+    var study by mutableStateOf((initialProfile["study"] ?: initialProfile["fieldOfStudy"]).orEmpty())
+    var university by mutableStateOf(initialProfile["university"].orEmpty())
+    var careerGoal by mutableStateOf(initialProfile["goal"].orEmpty())
+    var bio by mutableStateOf((initialProfile["bio"] ?: initialProfile["description"]).orEmpty())
+    var industry by mutableStateOf(initialProfile["industry"].orEmpty())
+    var professionalTitle by mutableStateOf((initialProfile["job"] ?: initialProfile["jobTitle"]).orEmpty())
+    var years by mutableStateOf((initialProfile["years"] ?: Regex("\\d+").find(initialProfile["experience"].orEmpty())?.value).orEmpty())
+    private fun initialTags(key: String) = initialProfile[key]?.split("|", ",")?.map { it.trim() }?.filter { it.isNotBlank() }.orEmpty()
+    var interests by mutableStateOf(initialTags("interests"))
+    var skills by mutableStateOf(initialTags("skills"))
+    var topics by mutableStateOf(initialTags("topics"))
+    var expertise by mutableStateOf(if (initialProfile.containsKey("expertise")) initialTags("expertise") else initialTags("skills"))
     var filterArea by mutableStateOf("All expertise")
     var filterIndustry by mutableStateOf("All industries")
     var filterSkills by mutableStateOf("Any")
@@ -132,14 +147,10 @@ initialProfile:Map<String,String> = emptyMap()
     var year by mutableIntStateOf(2026)
     var time by mutableStateOf("10:00 AM")
     var bookingTopic by mutableStateOf("Career roadmap")
-    var bookingNote by mutableStateOf(Note)
+    var bookingNote by mutableStateOf("")
     var rescheduling by mutableStateOf(false)
     var sessionDate by mutableStateOf("Sun, 18 Oct 2026")
     var sessionTime by mutableStateOf("10:00 AM")
-    var sessionNotes by mutableStateOf("Discuss the transition from CS to product. Review associate PM skill requirements and agree on two practical next steps.")
-    var actionTitles by mutableStateOf(listOf("Write a product teardown","Update CV"))
-    var actionDueDates by mutableStateOf(listOf("22 Oct","24 Oct"))
-    var actionShared by mutableStateOf(listOf(true,true))
     var availableDays by mutableStateOf(initialProfile["days"]?.split("|") ?: listOf("Sun"))
     var selectedDay by mutableStateOf("Sun")
     var slots by mutableStateOf(listOf("11:00 AM","2:00 PM"))
@@ -163,7 +174,10 @@ initialProfile:Map<String,String> = emptyMap()
     var shareProfile by mutableStateOf(true)
     var language by mutableStateOf("English")
     var editSnapshot by mutableStateOf(listOf<String>())
-    var photo by mutableIntStateOf(initialProfile["photo"]?.toIntOrNull() ?: if(isMentor)R.drawable.jeel_omar else R.drawable.jeel_aisha)
+    private fun validProfilePhoto(value: String?): Int = value?.toIntOrNull()?.takeIf {
+        it in listOf(R.drawable.jeel_aisha, R.drawable.jeel_omar, R.drawable.jeel_leila)
+    } ?: R.drawable.ic_launcher_foreground
+    var photo by mutableIntStateOf(validProfilePhoto(initialProfile["photo"]))
     var photoOptions by mutableStateOf(false)
     var notice by mutableStateOf("")
     var confirmation by mutableStateOf("")
