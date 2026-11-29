@@ -65,6 +65,23 @@ internal fun ColumnScope.SessionDetailsScreen(state: JeelUiState) {
         Heading(if(isMentor) person.substringBefore(' ')+"'s note" else "Your booking note",18)
         Panel { BodyText(bookingNote.ifBlank { "No booking note provided." }) }
         if(isMentor) {
+            if (booking != null) {
+                Heading("Private session notes", 18)
+                Caption("Only you can see these notes. They are not shared with the mentee.")
+                val draft = privateSessionNote
+                when {
+                    privateNoteError -> Info("Notes unavailable", "Reopen the session to try again.")
+                    draft == null -> CircularProgressIndicator()
+                    else -> Panel {
+                        EditBox("Preparation and follow-up notes", draft, 4) { privateSessionNote = it }
+                        Action(
+                            "Save private notes", secondary = true,
+                            enabled = !sessionSaving && draft.trim() != savedPrivateSessionNote
+                        ) { saveSelectedPrivateNote() }
+                        if (draft.trim() == savedPrivateSessionNote && draft.isNotBlank()) Caption("Notes saved")
+                    }
+                }
+            }
             Action("Mark as completed",enabled=booking != null && status=="Upcoming" && !sessionSaving) { completeSelectedSession() }
         } else {
             Info("Come with one question","Think about the career decision you'd most like clarity on. Bring a notebook and your curiosity.")

@@ -158,6 +158,25 @@ interface JeelDao {
     @Update
     suspend fun updateSession(session: SessionEntity)
 
+    @Query("""
+        SELECT COALESCE(n.note, '') FROM sessions s
+        INNER JOIN mentors m ON m.mentorId = s.mentorId
+        INNER JOIN users u ON u.userId = m.userId
+        LEFT JOIN session_private_notes n ON n.sessionId = s.sessionId
+        WHERE s.sessionId = :sessionId AND u.userId = :mentorUserId AND u.role = 'Mentor'
+    """)
+    suspend fun getPrivateSessionNote(sessionId: Int, mentorUserId: Int): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertPrivateSessionNote(note: SessionPrivateNoteEntity)
+
+    @androidx.room.Transaction
+    suspend fun savePrivateSessionNote(sessionId: Int, mentorUserId: Int, note: String): Boolean {
+        if (getPrivateSessionNote(sessionId, mentorUserId) == null) return false
+        upsertPrivateSessionNote(SessionPrivateNoteEntity(sessionId, note))
+        return true
+    }
+
 
     @Query("UPDATE sessions SET status = 'Completed' WHERE sessionId = :id AND mentorId = :mentorId AND status = 'Accepted'")
     suspend fun completeSession(id: Int, mentorId: Int): Int

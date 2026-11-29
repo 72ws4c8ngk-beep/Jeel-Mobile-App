@@ -12,6 +12,32 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class SessionFeedbackMigrationTest {
+    @Test fun privateNotesMigrationPreservesExistingSessions() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .callback(object : SupportSQLiteOpenHelper.Callback(8) {
+                    override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                        db.execSQL("CREATE TABLE sessions (sessionId INTEGER PRIMARY KEY, notes TEXT NOT NULL)")
+                        db.execSQL("INSERT INTO sessions VALUES (7, 'Existing booking note')")
+                    }
+                    override fun onUpgrade(db: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+                }).build()
+        )
+        try {
+            val db = helper.writableDatabase
+            JeelDatabase.MIGRATION_8_9.migrate(db)
+            db.query("SELECT notes FROM sessions WHERE sessionId = 7").use {
+                assertTrue(it.moveToFirst())
+                assertEquals("Existing booking note", it.getString(0))
+            }
+            db.query("SELECT COUNT(*) FROM session_private_notes").use {
+                assertTrue(it.moveToFirst())
+                assertEquals(0, it.getInt(0))
+            }
+        } finally { helper.close() }
+    }
+
     @Test fun upgradePreservesSessionAndInitializesFeedback() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val helper = FrameworkSQLiteOpenHelperFactory().create(
