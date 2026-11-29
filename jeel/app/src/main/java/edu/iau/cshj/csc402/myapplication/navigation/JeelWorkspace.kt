@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
 import edu.iau.cshj.csc402.myapplication.data.local.AvailabilityEntity
 import edu.iau.cshj.csc402.myapplication.data.local.SessionEntity
+import edu.iau.cshj.csc402.myapplication.data.local.encodeBookingDetails
 private fun timeToMinutes(time: String): Int? {
     return try {
         val parts = time.trim().uppercase().split(" ")
@@ -244,17 +245,23 @@ fun JeelWorkspace(
 
         if (mentorId == null) {
             state.mentorSessions = emptyList()
+            state.menteeNames = emptyMap()
+            state.menteeProfiles = emptyMap()
         } else {
             repository.getSessionsByMentor(mentorId).collect { sessions ->
                 state.mentorSessions = sessions
                 val names = mutableMapOf<Int, String>()
+                val profiles = mutableMapOf<Int, Map<String, String>>()
 
                 sessions.forEach { session ->
                     val user = repository.getUserById(session.menteeId)
                     names[session.menteeId] = user?.fullName ?: "Unknown Mentee"
+                    val json = runCatching { org.json.JSONObject(user?.profileData.orEmpty()) }.getOrNull()
+                    profiles[session.menteeId] = json?.keys()?.asSequence()?.associateWith { json.optString(it) }.orEmpty()
                 }
 
                 state.menteeNames = names
+                state.menteeProfiles = profiles
             }
         }
     }
@@ -450,11 +457,14 @@ fun JeelWorkspace(
                                                             sessionDate = selectedDate,
                                                             sessionTime = state.time,
                                                             status = "Pending",
-                                                            notes = state.bookingNote
+                                                            notes = encodeBookingDetails(state.bookingTopic, state.bookingNote)
                                                         )
                                                     )
 
                                                     state.bookingPending = true
+                                                    state.sessionDate = selectedDate
+                                                    state.sessionTime = state.time
+                                                    state.currentSession = state.bookingTopic
                                                     state.go("confirmation")
                                                 }
                                             }

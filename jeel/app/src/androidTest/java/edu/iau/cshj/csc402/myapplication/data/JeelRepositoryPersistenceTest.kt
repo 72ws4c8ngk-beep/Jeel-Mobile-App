@@ -79,6 +79,23 @@ class JeelRepositoryPersistenceTest {
         }
     }
 
+    @Test fun bookingTopicAndNoteSurviveReopeningAndLegacyNotesStayReadable() = runBlocking {
+        val mentee = repository.insertUser(UserEntity(fullName = "Student", email = "booking@student.example", role = "Mentee")).toInt()
+        val user = repository.insertUser(UserEntity(fullName = "Guide", email = "booking@guide.example", role = "Mentor")).toInt()
+        val mentor = repository.insertMentor(MentorEntity(userId = user, specialization = "Android")).toInt()
+        val booking = SessionEntity(menteeId = mentee, mentorId = mentor, sessionDate = "2026-12-01", sessionTime = "10:00 AM")
+        val id = repository.insertSession(booking.copy(notes = encodeBookingDetails("CV review", "My question"))).toInt()
+        val legacyId = repository.insertSession(booking.copy(notes = "Existing note")).toInt()
+        database.close()
+        openDatabase()
+        val saved = repository.getSessionById(id)!!
+        assertEquals("CV review", saved.bookingTopic)
+        assertEquals("My question", saved.bookingNote)
+        val legacy = repository.getSessionById(legacyId)!!
+        assertEquals("Mentorship session", legacy.bookingTopic)
+        assertEquals("Existing note", legacy.bookingNote)
+    }
+
     @Test fun completionAndFeedbackSurviveReopeningAndRejectInvalidActions() = runBlocking {
         val mentee = repository.insertUser(UserEntity(fullName = "Student", email = "review@example.com", role = "Mentee")).toInt()
         val user = repository.insertUser(UserEntity(fullName = "Guide", email = "guide@example.com", role = "Mentor")).toInt()

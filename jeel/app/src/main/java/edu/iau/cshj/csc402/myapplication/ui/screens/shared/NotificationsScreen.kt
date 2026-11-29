@@ -19,7 +19,7 @@ internal fun ColumnScope.NotificationsScreen(state: JeelUiState) {
         items.forEach { booking ->
             val key = notificationKey(booking)
             val title = when {
-                booking.rating != null -> "Session feedback received"
+                booking.rating != null -> if (isMentor) "Session feedback received" else "Session review submitted"
                 booking.status == "Pending" -> if (isMentor) "New booking request" else "Booking request sent"
                 booking.status == "Accepted" -> "Booking accepted"
                 booking.status == "Rejected" -> "Booking rejected"

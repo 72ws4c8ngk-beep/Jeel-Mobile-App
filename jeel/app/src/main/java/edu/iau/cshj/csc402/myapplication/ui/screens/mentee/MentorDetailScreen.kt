@@ -119,6 +119,7 @@ internal fun ColumnScope.MentorDetailScreen(state:JeelUiState) {
             month = day.get(Calendar.MONTH) + 1
             date = day.get(Calendar.DAY_OF_MONTH)
             time = ""
+            bookingNote = ""
         }
     }
 }

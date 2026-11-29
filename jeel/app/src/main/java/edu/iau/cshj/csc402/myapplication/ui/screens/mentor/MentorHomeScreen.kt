@@ -1,6 +1,8 @@
 
 package edu.iau.cshj.csc402.myapplication.ui.screens.mentor
 
+import edu.iau.cshj.csc402.myapplication.data.local.bookingNote
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -180,8 +182,8 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
                     "${nextRequest.sessionDate} · ${nextRequest.sessionTime}"
                 )
 
-                if (nextRequest.notes.isNotBlank()) {
-                    Caption(nextRequest.notes)
+                if (nextRequest.bookingNote.isNotBlank()) {
+                    Caption(nextRequest.bookingNote)
                 }
 
                 Action("Review request", secondary = true) {

@@ -6,6 +6,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import org.json.JSONObject
 
 @Entity(
     tableName = "sessions",
@@ -42,3 +43,16 @@ data class SessionEntity(
     val feedback: String = "",
     val zoomMeetingLink: String = ""
 )
+
+// Keep existing plain-text bookings readable while storing the selected topic for new ones.
+internal fun encodeBookingDetails(topic: String, note: String): String =
+    JSONObject().put("topic", topic.trim()).put("note", note.trim()).toString()
+
+private fun SessionEntity.bookingDetails(): JSONObject? = runCatching { JSONObject(notes) }
+    .getOrNull()?.takeIf { it.has("topic") && it.has("note") }
+
+internal val SessionEntity.bookingTopic: String
+    get() = bookingDetails()?.optString("topic").orEmpty().trim().ifBlank { "Mentorship session" }
+
+internal val SessionEntity.bookingNote: String
+    get() = bookingDetails()?.optString("note") ?: notes

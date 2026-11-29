@@ -38,12 +38,12 @@ internal fun ColumnScope.SessionDetailsScreen(state: JeelUiState) {
             preview=="Pending approval"||bookingPending -> "Pending"
             else -> "Upcoming"
         }
-        val person=if(isMentor) sessionPerson.ifBlank { "Aisha Rahman" } else sessionPerson.ifBlank { selectedMentor.name }
+        val person = sessionPerson.ifBlank { if(isMentor) "Mentee" else "Mentor" }
         val zoomMeetingLink = booking?.zoomMeetingLink?.trim().orEmpty()
         val zoomReady = zoomMeetingLink.isNotEmpty()
         PageHead("SESSIONS · "+status.uppercase(),if(isMentor) "Guide the next step" else "Your session",::back)
         Panel {
-            Person(person,if(isMentor) "Final-year Computer Science student" else selectedMentor.job,if(isMentor) R.drawable.jeel_aisha else selectedMentor.image)
+            Person(person, sessionCounterpartSubtitle, sessionCounterpartPhoto)
             Badge(status)
             SessionDetails(sessionDate,sessionTime,currentSession)
             Detail("▣","Meeting platform","Zoom")
@@ -62,21 +62,9 @@ internal fun ColumnScope.SessionDetailsScreen(state: JeelUiState) {
                 Action("Zoom link not available yet",enabled=false) { }
             }
         }
-        Heading(if(isMentor) person.substringBefore(' ')+"'s note" else "Your note to "+selectedMentor.name.removePrefix("Dr. ").substringBefore(' '),18)
-        Panel { BodyText(bookingNote) }
+        Heading(if(isMentor) person.substringBefore(' ')+"'s note" else "Your booking note",18)
+        Panel { BodyText(bookingNote.ifBlank { "No booking note provided." }) }
         if(isMentor) {
-            Heading("Add session notes",18)
-            EditBox("Private preparation notes",sessionNotes,3) { sessionNotes=it }
-            Caption("Only you can see these notes.")
-            Action("Save session notes",secondary=true) { }
-            Heading("Action items",18)
-            actionTitles.forEachIndexed { i,title ->
-                Panel {
-                    EditBox("Action title",title) { }
-                    EditBox("Due date",actionDueDates[i]) { }
-                    ToggleRow("Share with mentee",actionShared[i]) { }
-                }
-            }
             Action("Mark as completed",enabled=booking != null && status=="Upcoming" && !sessionSaving) { completeSelectedSession() }
         } else {
             Info("Come with one question","Think about the career decision you'd most like clarity on. Bring a notebook and your curiosity.")
@@ -97,6 +85,7 @@ internal fun ColumnScope.SessionDetailsScreen(state: JeelUiState) {
             }
 
             "Cancelled" -> Info("Session cancelled","This appointment is no longer in your upcoming sessions.")
+            "Rejected" -> Info("Booking rejected", "The mentor did not accept this request.")
         }
     }
 }
