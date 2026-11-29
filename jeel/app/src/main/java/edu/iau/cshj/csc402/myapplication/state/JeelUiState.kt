@@ -66,8 +66,15 @@ private val initialProfile:Map<String,String> = emptyMap()
     var sessionSaving by mutableStateOf(false)
     var completeSelectedSession: () -> Unit = {}
     var submitSelectedReview: () -> Unit = {}
+    var privateSessionNote by mutableStateOf<String?>(null)
+    var savedPrivateSessionNote by mutableStateOf<String?>(null)
+    var privateNoteError by mutableStateOf(false)
+    var saveSelectedPrivateNote: () -> Unit = {}
 
     fun openSession(booking: SessionEntity) {
+        privateSessionNote = null
+        savedPrivateSessionNote = null
+        privateNoteError = false
         selectedSessionId = booking.sessionId
         selectedRoomMentorId = booking.mentorId
         sessionPerson = if (isMentor) menteeNames[booking.menteeId] ?: "Mentee"

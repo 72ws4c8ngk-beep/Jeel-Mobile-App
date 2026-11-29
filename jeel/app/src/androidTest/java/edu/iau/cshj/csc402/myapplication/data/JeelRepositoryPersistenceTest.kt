@@ -96,6 +96,35 @@ class JeelRepositoryPersistenceTest {
         assertEquals("Existing note", legacy.bookingNote)
     }
 
+    @Test fun privateSessionNotesPersistAndOnlyTheOwningMentorCanAccessThem() = runBlocking {
+        val mentee = repository.insertUser(UserEntity(fullName = "Student", email = "private@student.example", role = "Mentee")).toInt()
+        val guide = repository.insertUser(UserEntity(fullName = "Guide", email = "private@guide.example", role = "Mentor")).toInt()
+        val otherGuide = repository.insertUser(UserEntity(fullName = "Other guide", email = "other@guide.example", role = "Mentor")).toInt()
+        val mentor = repository.insertMentor(MentorEntity(userId = guide, specialization = "Android")).toInt()
+        repository.insertMentor(MentorEntity(userId = otherGuide, specialization = "Design"))
+        val booking = SessionEntity(menteeId = mentee, mentorId = mentor, sessionDate = "2026-12-01", sessionTime = "10:00 AM", notes = "Public booking note")
+        val first = repository.insertSession(booking).toInt()
+        val second = repository.insertSession(booking.copy(sessionTime = "11:00 AM")).toInt()
+
+        assertEquals("", repository.getPrivateSessionNote(first, guide))
+        assertTrue(repository.savePrivateSessionNote(first, guide, "Prepare questions"))
+        assertTrue(repository.savePrivateSessionNote(second, guide, "Review portfolio"))
+        assertFalse(repository.savePrivateSessionNote(first, mentee, "Not allowed"))
+        assertFalse(repository.savePrivateSessionNote(first, otherGuide, "Not allowed"))
+        assertNull(repository.getPrivateSessionNote(first, mentee))
+        assertNull(repository.getPrivateSessionNote(first, otherGuide))
+        assertNull(repository.getPrivateSessionNote(-1, guide))
+
+        database.close()
+        openDatabase()
+        assertEquals("Prepare questions", repository.getPrivateSessionNote(first, guide))
+        assertEquals("Review portfolio", repository.getPrivateSessionNote(second, guide))
+        assertEquals("Public booking note", repository.getSessionsByMentee(mentee).first().first { it.sessionId == first }.notes)
+        assertTrue(repository.savePrivateSessionNote(first, guide, ""))
+        assertEquals("", repository.getPrivateSessionNote(first, guide))
+        assertEquals("Review portfolio", repository.getPrivateSessionNote(second, guide))
+    }
+
     @Test fun completionAndFeedbackSurviveReopeningAndRejectInvalidActions() = runBlocking {
         val mentee = repository.insertUser(UserEntity(fullName = "Student", email = "review@example.com", role = "Mentee")).toInt()
         val user = repository.insertUser(UserEntity(fullName = "Guide", email = "guide@example.com", role = "Mentor")).toInt()
@@ -180,11 +209,21 @@ class JeelRepositoryPersistenceTest {
         val user = repository.insertUser(UserEntity(fullName = "Existing", email = "existing@migration.example", role = "Mentee")).toInt()
         database.close()
         context.openOrCreateDatabase(databaseName, 0, null).use { old ->
+            // Reconstruct the actual v5 schema from the current test database.
+            old.execSQL("DROP TABLE session_private_notes")
+            old.execSQL("DROP TABLE action_items")
+            old.execSQL("DROP TABLE goals")
+            old.execSQL("ALTER TABLE sessions DROP COLUMN zoomMeetingLink")
             old.execSQL("DROP TABLE notification_reads")
             old.version = 5
         }
         database = Room.databaseBuilder(context, JeelDatabase::class.java, databaseName)
-            .addMigrations(JeelDatabase.MIGRATION_5_6).build()
+            .addMigrations(
+                JeelDatabase.MIGRATION_5_6,
+                JeelDatabase.MIGRATION_6_7,
+                JeelDatabase.MIGRATION_7_8,
+                JeelDatabase.MIGRATION_8_9
+            ).build()
         repository = JeelRepository(database.jeelDao())
         assertEquals("Existing", repository.getUserById(user)!!.fullName)
         repository.markNotificationsRead(user, listOf("migration:test"))

@@ -133,6 +133,12 @@ class JeelRepository(private val dao: JeelDao) {
     suspend fun getSessionById(sessionId: Int): SessionEntity? = dao.getSessionById(sessionId)
     suspend fun updateSession(session: SessionEntity) = dao.updateSession(session)
 
+    suspend fun getPrivateSessionNote(sessionId: Int, mentorUserId: Int): String? =
+        dao.getPrivateSessionNote(sessionId, mentorUserId)
+
+    suspend fun savePrivateSessionNote(sessionId: Int, mentorUserId: Int, note: String): Boolean =
+        dao.savePrivateSessionNote(sessionId, mentorUserId, note.trim())
+
     suspend fun completeSession(id: Int, mentorId: Int): Boolean =
         dao.completeSession(id, mentorId) == 1
 

@@ -319,6 +319,41 @@ fun JeelWorkspace(
             }
         }
     }
+    LaunchedEffect(currentUserId, state.isMentor, state.selectedSessionId, state.route) {
+        state.privateSessionNote = null
+        state.savedPrivateSessionNote = null
+        state.privateNoteError = false
+        val userId = currentUserId ?: return@LaunchedEffect
+        val sessionId = state.selectedSessionId
+        if (!state.isMentor || state.route != "session" || sessionId <= 0) return@LaunchedEffect
+        try {
+            val note = repository.getPrivateSessionNote(sessionId, userId)
+            state.privateSessionNote = note
+            state.savedPrivateSessionNote = note
+            state.privateNoteError = note == null
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            state.privateNoteError = true
+        }
+    }
+    state.saveSelectedPrivateNote = {
+        val userId = currentUserId
+        val sessionId = state.selectedSessionId
+        val draft = state.privateSessionNote
+        if (state.isMentor && state.route == "session" && userId != null && sessionId > 0 && draft != null) {
+            val note = draft.trim()
+            saveSessionChange(
+                { repository.savePrivateSessionNote(sessionId, userId, note) },
+                {
+                    if (state.selectedSessionId == sessionId && state.route == "session") {
+                        state.savedPrivateSessionNote = note
+                        if (state.privateSessionNote == draft) state.privateSessionNote = note
+                        state.notice = "Private session notes saved."
+                    }
+                }
+            )
+        }
+    }
     state.completeSelectedSession = {
         val id = state.selectedSessionId
         val mentorId = currentMentorId
