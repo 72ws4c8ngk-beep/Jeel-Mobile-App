@@ -1,4 +1,3 @@
-
 package edu.iau.cshj.csc402.myapplication.ui.screens.mentor
 
 import androidx.compose.ui.tooling.preview.Preview
@@ -14,11 +13,45 @@ import edu.iau.cshj.csc402.myapplication.ui.components.*
 import edu.iau.cshj.csc402.myapplication.ui.theme.*
 import edu.iau.cshj.csc402.myapplication.state.*
 
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+import java.text.SimpleDateFormat
+
 @Composable
 internal fun ColumnScope.AvailabilityScreen(state: JeelUiState) {
     with(state) {
 
-        val days = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+        val days = listOf(
+            "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"
+        )
+
+        // Calculate the current week using Saudi Arabia time.
+        val timeZone = TimeZone.getTimeZone("Asia/Riyadh")
+
+        val calendar = Calendar.getInstance(timeZone)
+        calendar.firstDayOfWeek = Calendar.MONDAY
+
+        val daysSinceMonday =
+            (calendar.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY + 7) % 7
+
+        calendar.add(Calendar.DAY_OF_MONTH, -daysSinceMonday)
+
+        val weekStart = calendar.time
+
+        calendar.add(Calendar.DAY_OF_MONTH, 6)
+
+        val weekEnd = calendar.time
+
+        val dateFormat = SimpleDateFormat(
+            "d MMMM yyyy",
+            Locale.ENGLISH
+        )
+
+        dateFormat.timeZone = timeZone
+
+        val weekRange =
+            "${dateFormat.format(weekStart)} – ${dateFormat.format(weekEnd)}"
 
         val daySlots = availabilitySlots.filter {
             it.dayOfWeek == selectedDay
@@ -43,7 +76,7 @@ internal fun ColumnScope.AvailabilityScreen(state: JeelUiState) {
         Heading("Weekly schedule preview", 18)
 
         Panel {
-            BodyText("12–18 October 2026")
+            BodyText(weekRange)
 
             Chips(days, selectedDay) {
                 selectedDay = it
@@ -133,18 +166,30 @@ internal fun ColumnScope.AvailabilityScreen(state: JeelUiState) {
             "Weekly availability changes apply only to new requests. Reschedule or cancel a booked session from its details."
         )
 
-        var showSaveConfirmation by remember(availabilitySlots, availableDays) {
+        var showSaveConfirmation by remember(
+            availabilitySlots,
+            availableDays
+        ) {
             mutableStateOf(false)
         }
+
         Action("Save availability") {
             showSaveConfirmation = true
         }
+
         if (showSaveConfirmation) {
             val hasSavedSlots = availabilitySlots.isNotEmpty()
+
             Info(
-                if (hasSavedSlots) "Availability saved" else "No time slots saved",
-                if (hasSavedSlots) "Your saved time slots repeat weekly."
-                else "Add a time slot and tap Save to make it available for booking."
+                if (hasSavedSlots)
+                    "Availability saved"
+                else
+                    "No time slots saved",
+
+                if (hasSavedSlots)
+                    "Your saved time slots repeat weekly."
+                else
+                    "Add a time slot and tap Save to make it available for booking."
             )
         }
     }
