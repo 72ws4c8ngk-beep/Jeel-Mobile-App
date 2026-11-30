@@ -157,6 +157,48 @@ interface JeelDao {
 
     @Update
     suspend fun updateSession(session: SessionEntity)
+    @Query("""
+    UPDATE sessions
+    SET sessionDate = :newDate,
+        sessionTime = :newTime,
+        status = 'Pending',
+        zoomMeetingLink = ''
+    WHERE sessionId = :sessionId
+    AND menteeId = :menteeId
+    AND status IN ('Pending', 'Accepted')
+    AND NOT (
+        sessionDate = :newDate
+        AND sessionTime = :newTime
+    )
+    AND NOT EXISTS (
+        SELECT 1 FROM sessions AS other
+        WHERE other.mentorId = sessions.mentorId
+        AND other.sessionDate = :newDate
+        AND other.sessionTime = :newTime
+        AND other.sessionId != :sessionId
+        AND other.status IN ('Pending', 'Accepted')
+    )
+    AND EXISTS (
+        SELECT 1 FROM availability AS a
+        WHERE a.mentorId = sessions.mentorId
+        AND a.startTime = :newTime
+        AND a.dayOfWeek = CASE strftime('%w', :newDate)
+            WHEN '0' THEN 'Sun'
+            WHEN '1' THEN 'Mon'
+            WHEN '2' THEN 'Tue'
+            WHEN '3' THEN 'Wed'
+            WHEN '4' THEN 'Thu'
+            WHEN '5' THEN 'Fri'
+            WHEN '6' THEN 'Sat'
+        END
+    )
+""")
+    suspend fun rescheduleSession(
+        sessionId: Int,
+        menteeId: Int,
+        newDate: String,
+        newTime: String
+    ): Int
 
     @Query("""
         SELECT COALESCE(n.note, '') FROM sessions s

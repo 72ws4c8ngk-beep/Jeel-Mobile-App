@@ -43,9 +43,45 @@ internal fun ColumnScope.BookingScreen(
             else -> "Sun"
         }
 
-        val availableTimes = bookingAvailabilitySlots
-            .filter { it.dayOfWeek == selectedWeekday }
-            .map { it.startTime }
+    val selectedDate = String.format(
+        java.util.Locale.US,
+        "%04d-%02d-%02d",
+        year,
+        month,
+        date
+    )
+
+    val dateTimeFormat = java.text.SimpleDateFormat(
+        "yyyy-MM-dd h:mm a",
+        java.util.Locale.US
+    ).apply {
+        timeZone = java.util.TimeZone.getTimeZone("Asia/Riyadh")
+        isLenient = false
+    }
+
+    val availableTimes = bookingAvailabilitySlots
+        .filter { slot ->
+            slot.mentorId == selectedRoomMentorId &&
+                    slot.dayOfWeek == selectedWeekday
+        }
+        .map { it.startTime }
+        .distinct()
+        .filter { slotTime ->
+            val slotDateTime = runCatching {
+                dateTimeFormat.parse("$selectedDate $slotTime")
+            }.getOrNull()
+
+            val isFuture = slotDateTime != null &&
+                    slotDateTime.time > System.currentTimeMillis()
+
+            val isBooked = selectedMentorSessions.any {
+                it.sessionDate == selectedDate &&
+                        it.sessionTime == slotTime &&
+                        it.status in listOf("Pending", "Accepted")
+            }
+
+            isFuture && !isBooked
+        }
 
         if (availableTimes.isEmpty()) {
             Info("No available times", "This mentor has no available slots on this day.")
@@ -55,18 +91,44 @@ internal fun ColumnScope.BookingScreen(
             }
         }
         Caption("Each slot is 45 min · Arabia Standard Time (UTC+3)")
-        Picker("Mentorship topic",bookingTopic,listOf("Career roadmap","CV review","Interview preparation","Portfolio review","Leadership")){
-            bookingTopic=it
+    if (!rescheduling) {
+        Picker(
+            "Mentorship topic",
+            bookingTopic,
+            listOf(
+                "Career roadmap",
+                "CV review",
+                "Interview preparation",
+                "Portfolio review",
+                "Leadership"
+            )
+        ) {
+            bookingTopic = it
         }
-        EditBox("A note for ${selectedMentor.name.removePrefix("Dr. ").substringBefore(' ')} · optional",bookingNote,3){
-            bookingNote=it
+
+        EditBox(
+            "A note for ${selectedMentor.name.removePrefix("Dr. ").substringBefore(' ')} · optional",
+            bookingNote,
+            3
+        ) {
+            bookingNote = it
         }
+    } else {
+        Info("Mentorship topic", bookingTopic)
+        Info("Your booking note", bookingNote.ifBlank {
+            "No booking note provided."
+        })
+    }
         Info("Your request, thoughtfully considered","Your mentor will review your request. You'll be notified when they accept.")
         Info("Your selection","$date ${monthName(month)} $year · $time · 45 min\n$bookingTopic with ${selectedMentor.name}")
-        if (availableTimes.isNotEmpty() && time in availableTimes) {
-            Action(if(rescheduling) "Confirm reschedule" else "Confirm booking") {
-                onConfirmBooking()            }
+    if (availableTimes.isNotEmpty() && time in availableTimes) {
+        Action(
+            if (rescheduling) "Confirm reschedule" else "Confirm booking",
+            enabled = !sessionSaving
+        ) {
+            onConfirmBooking()
         }
+    }
     }
 }
 

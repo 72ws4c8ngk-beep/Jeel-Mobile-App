@@ -465,48 +465,135 @@ fun JeelWorkspace(
                                     onConfirmBooking = {
                                         val menteeId = currentMenteeId
                                         val mentorId = state.selectedRoomMentorId
+                                        val sessionId = state.selectedSessionId
+                                        val isReschedule = state.rescheduling
+
+                                        val selectedDate = String.format(
+                                            java.util.Locale.US,
+                                            "%04d-%02d-%02d",
+                                            state.year,
+                                            state.month,
+                                            state.date
+                                        )
+
+                                        val selectedTime = state.time
+                                        val topic = state.bookingTopic
+                                        val note = state.bookingNote
 
                                         if (menteeId == null || mentorId == null) {
                                             state.notice = "Unable to book. Please select a mentor."
-                                        } else {
+                                        } else if (!state.sessionSaving) {
+
+                                            state.sessionSaving = true
+                                            state.notice = ""
+
                                             scope.launch {
-                                                val selectedDate = "%04d-%02d-%02d".format(
-                                                    state.year,
-                                                    state.month,
-                                                    state.date
-                                                )
+                                                try {
+                                                    val format = java.text.SimpleDateFormat(
+                                                        "yyyy-MM-dd h:mm a",
+                                                        java.util.Locale.US
+                                                    ).apply {
+                                                        timeZone = java.util.TimeZone.getTimeZone("Asia/Riyadh")
+                                                        isLenient = false
+                                                    }
 
-                                                val existingBookings = repository.countExistingBookings(
-                                                    mentorId,
-                                                    selectedDate,
-                                                    state.time
-                                                )
-
-                                                if (existingBookings > 0) {
-                                                    state.notice = "This time slot is already booked. Please choose another."
-                                                } else {
-                                                    repository.insertSession(
-                                                        SessionEntity(
-                                                            menteeId = menteeId,
-                                                            mentorId = mentorId,
-                                                            sessionDate = selectedDate,
-                                                            sessionTime = state.time,
-                                                            status = "Pending",
-                                                            notes = encodeBookingDetails(state.bookingTopic, state.bookingNote)
-                                                        )
+                                                    val appointment = format.parse(
+                                                        "$selectedDate $selectedTime"
                                                     )
 
-                                                    state.bookingPending = true
-                                                    state.sessionDate = selectedDate
-                                                    state.sessionTime = state.time
-                                                    state.currentSession = state.bookingTopic
-                                                    state.go("confirmation")
+                                                    if (appointment == null ||
+                                                        appointment.time <= System.currentTimeMillis()
+                                                    ) {
+                                                        state.notice = "Please choose a future appointment."
+                                                        return@launch
+                                                    }
+
+                                                    val weekday = java.text.SimpleDateFormat(
+                                                        "EEE",
+                                                        java.util.Locale.US
+                                                    ).apply {
+                                                        timeZone = java.util.TimeZone.getTimeZone("Asia/Riyadh")
+                                                    }.format(appointment)
+
+                                                    val available = state.bookingAvailabilitySlots.any {
+                                                        it.mentorId == mentorId &&
+                                                                it.dayOfWeek == weekday &&
+                                                                it.startTime == selectedTime
+                                                    }
+
+                                                    if (!available) {
+                                                        state.notice = "This time is no longer available."
+                                                        return@launch
+                                                    }
+
+                                                    if (isReschedule) {
+
+                                                        val updated = repository.rescheduleSession(
+                                                            sessionId,
+                                                            menteeId,
+                                                            selectedDate,
+                                                            selectedTime
+                                                        )
+
+                                                        if (updated) {
+                                                            state.rescheduling = false
+                                                            state.bookingPending = true
+                                                            state.sessionDate = selectedDate
+                                                            state.sessionTime = selectedTime
+                                                            state.sessionTab = "Upcoming"
+                                                            state.tab("sessions")
+                                                            state.notice = "Session rescheduled successfully. Awaiting mentor approval."
+                                                        } else {
+                                                            state.notice = "Unable to reschedule. Please choose another available time."
+                                                        }
+
+                                                    } else {
+
+                                                        val existingBookings =
+                                                            repository.countExistingBookings(
+                                                                mentorId,
+                                                                selectedDate,
+                                                                selectedTime
+                                                            )
+
+                                                        if (existingBookings > 0) {
+                                                            state.notice = "This time slot is already booked. Please choose another."
+                                                        } else {
+                                                            repository.insertSession(
+                                                                SessionEntity(
+                                                                    menteeId = menteeId,
+                                                                    mentorId = mentorId,
+                                                                    sessionDate = selectedDate,
+                                                                    sessionTime = selectedTime,
+                                                                    status = "Pending",
+                                                                    notes = encodeBookingDetails(
+                                                                        topic,
+                                                                        note
+                                                                    )
+                                                                )
+                                                            )
+
+                                                            state.bookingPending = true
+                                                            state.sessionDate = selectedDate
+                                                            state.sessionTime = selectedTime
+                                                            state.currentSession = topic
+                                                            state.go("confirmation")
+                                                        }
+                                                    }
+
+                                                } catch (e: Exception) {
+                                                    if (e is kotlinx.coroutines.CancellationException) throw e
+
+                                                    state.notice = "Unable to save your appointment. Please try again."
+
+                                                } finally {
+                                                    state.sessionSaving = false
                                                 }
                                             }
                                         }
                                     }
-                                )                                "confirmation" -> BookingConfirmationScreen(state)
-
+                                )
+                                "confirmation" -> BookingConfirmationScreen(state)
                                 "sessions" ->
                                     if (isMentor) MentorSessionsScreen(state)
                                     else MenteeSessionsScreen(state)
