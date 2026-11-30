@@ -31,7 +31,7 @@ internal fun ColumnScope.RequestsScreen(state:JeelUiState) {
                 Person(
                     menteeName,
                     "Mentee",
-                    R.drawable.jeel_aisha
+                    getMenteePhoto(session.menteeId)
                 )
 
                 BodyText("Mentorship session")
