@@ -56,7 +56,7 @@ internal fun ColumnScope.RequestDetailScreen(state:JeelUiState) {
             Person(
                 requestPerson,
                 "Mentee",
-                R.drawable.jeel_aisha
+                getMenteePhoto(selectedSession?.menteeId ?: 0)
             )
 
             Badge(selectedSession?.status ?: "Unknown")

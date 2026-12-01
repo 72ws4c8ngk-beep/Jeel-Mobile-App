@@ -45,6 +45,11 @@ private val initialProfile:Map<String,String> = emptyMap()
     var selectedRequestId by mutableIntStateOf(0)
     var menteeNames by mutableStateOf<Map<Int, String>>(emptyMap())
     var menteeProfiles by mutableStateOf<Map<Int, Map<String, String>>>(emptyMap())
+    fun getMenteePhoto(menteeId: Int): Int {
+        return validProfilePhoto(
+            menteeProfiles[menteeId]?.get("photo")
+        )
+    }
 
     var selectedSessionId by mutableIntStateOf(0)
     val selectedSession get() = (if (isMentor) mentorSessions else menteeSessions)

@@ -148,7 +148,7 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
                 "Mentee",
                 "Mentorship session",
                 "Upcoming",
-                R.drawable.jeel_aisha,
+                getMenteePhoto(nextSession.menteeId),
                 "${nextSession.sessionDate} · ${nextSession.sessionTime}"
             ) {
                 openSession(nextSession)
@@ -173,7 +173,7 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
                 Person(
                     menteeNames[nextRequest.menteeId] ?: "Mentee",
                     "Mentee",
-                    R.drawable.jeel_aisha
+                    getMenteePhoto(nextRequest.menteeId)
                 )
 
                 Badge("Pending")
