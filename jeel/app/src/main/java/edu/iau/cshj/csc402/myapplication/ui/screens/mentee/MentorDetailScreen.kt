@@ -50,7 +50,7 @@ internal fun ColumnScope.MentorDetailScreen(state:JeelUiState) {
             )
         )
         Heading("About ${selectedMentor.name.removePrefix("Dr. ").substringBefore(' ')}",18)
-        BodyText(if(mentorIndex==0)Bio else "I help emerging professionals build confidence, explore their strengths, and turn their ambitions into a practical career plan.")
+        BodyText(selectedMentor.bio.ifBlank { "I help emerging professionals build confidence, explore their strengths, and turn their ambitions into a practical career plan." })
         BodyText("Expect honest conversations, practical frameworks, and a clear next step after every session.")
         Heading("Skills & expertise",18)
         Chips(selectedMentor.tags+listOf("Roadmapping","Stakeholder communication"),""){

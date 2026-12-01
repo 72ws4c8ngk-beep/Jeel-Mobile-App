@@ -96,7 +96,7 @@ fun JeelApp() {
                                         )
                                     )
                                     if (user.role == "Mentor") {
-                                        val specialization = profile["specialization"] ?: "Product strategy"
+                                        val specialization = profile["specialization"].orEmpty()
 
                                         val years = Regex("""\d+""")
                                             .find(profile["experience"].orEmpty())

@@ -226,7 +226,7 @@ import java.util.Calendar
                 expanded=true
             },shape=RoundedCornerShape(10.dp),border=BorderStroke(1.dp,Edge),color=Color.White){
                 Row(Modifier.fillMaxWidth().padding(16.dp),horizontalArrangement=Arrangement.SpaceBetween){
-                    Text(value,color=Navy,fontSize=13.sp)
+                    Text(if(value.isBlank()) "Select" else value,color=if(value.isBlank()) Slate else Navy,fontSize=13.sp)
                     Text("⌄",color=Slate)
                 }
             }
