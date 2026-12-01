@@ -395,9 +395,7 @@ private val initialProfile:Map<String,String> = emptyMap()
 
         return mentorProfiles.filter { mentor ->
 
-            val mentorSkills = runCatching {
-                JSONObject(mentor.profileData).optString("skills", "")
-            }.getOrDefault("")
+            val mentorSkills = mentor.savedExpertise().joinToString("|")
 
             val matchesSearch =
                 searchText.isEmpty() ||
