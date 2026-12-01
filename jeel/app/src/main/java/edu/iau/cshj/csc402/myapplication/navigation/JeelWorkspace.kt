@@ -450,7 +450,27 @@ fun JeelWorkspace(
                             ),
                         verticalArrangement = Arrangement.spacedBy(22.dp)
                     ) {
-                        if (notice.isNotBlank()) Text(notice, color = MaterialTheme.colorScheme.error)
+                        if (notice.isNotBlank()) {
+                            if (notice.startsWith("Session rescheduled successfully.")) {
+                                Surface(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    color = Color(0xFFE6F2EC),
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+                                ) {
+                                    Text(
+                                        text = "✓ $notice",
+                                        color = Color(0xFF326B52),
+                                        fontSize = 14.sp,
+                                        modifier = Modifier.padding(16.dp)
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    text = notice,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
                         UiStatePresentation {
                             when (route) {
                                 "home" ->
