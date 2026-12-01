@@ -31,7 +31,7 @@ internal fun ColumnScope.MentorSessionsScreen(state: JeelUiState) {
                 "Mentee",
                 "Mentorship session",
                 if (booking.status == "Accepted") "Upcoming" else booking.status,
-                R.drawable.jeel_aisha,
+                image = getMenteePhoto(booking.menteeId),
                 "${booking.sessionDate} · ${booking.sessionTime}"
             ) { openSession(booking) }
         }
