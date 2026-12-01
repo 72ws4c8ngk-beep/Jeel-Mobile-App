@@ -25,6 +25,7 @@ internal fun MentorProfile.toDisplayMentor(): Mentor {
         image = details?.optString("photo")
             ?.toIntOrNull() ?: R.drawable.jeel_omar,
         tags = topics,
-        available = hasAvailability
+        available = hasAvailability,
+        bio = details?.optString("description").orEmpty()
     )
 }
