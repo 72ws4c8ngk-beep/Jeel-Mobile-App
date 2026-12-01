@@ -88,8 +88,21 @@ internal fun ColumnScope.SessionDetailsScreen(state: JeelUiState) {
         }
         when(status) {
             "Upcoming", "Pending" -> {
-                if (status == "Pending") Info("Waiting for mentor approval", "Your request is pending.")
-                if (booking != null && !sessionSaving) DangerButton("Cancel session") { confirmation="cancel" }
+                if (status == "Pending") {
+                    Info("Waiting for mentor approval", "Your request is pending.")
+                }
+
+                if (!isMentor && booking != null && !sessionSaving) {
+                    Action("Reschedule session", secondary = true) {
+                        startReschedule()
+                    }
+                }
+
+                if (booking != null && !sessionSaving) {
+                    DangerButton("Cancel session") {
+                        confirmation = "cancel"
+                    }
+                }
             }
             "Completed" -> {
                 if (booking?.rating != null) {

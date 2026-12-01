@@ -92,6 +92,31 @@ private val initialProfile:Map<String,String> = emptyMap()
         feedback = booking.feedback
         go("session")
     }
+    fun startReschedule() {
+        val booking = selectedSession ?: return
+
+        if (isMentor || booking.status !in listOf("Pending", "Accepted")) return
+
+        selectedRoomMentorId = booking.mentorId
+        sessionDate = booking.sessionDate
+        sessionTime = booking.sessionTime
+        bookingTopic = booking.bookingTopic
+        bookingNote = booking.bookingNote
+
+        val dateParts = booking.sessionDate.split("-")
+
+        if (dateParts.size == 3) {
+            year = dateParts[0].toInt()
+            month = dateParts[1].toInt()
+            date = dateParts[2].toInt()
+        }
+
+        time = ""
+        rescheduling = true
+        notice = ""
+
+        go("book")
+    }
 
     var profileSaving by mutableStateOf(false)
     var saveProfile: (JeelUiState) -> Unit = {}
@@ -189,6 +214,17 @@ private val initialProfile:Map<String,String> = emptyMap()
     private fun validProfilePhoto(value: String?): Int = value?.toIntOrNull()?.takeIf {
         it in listOf(R.drawable.jeel_aisha, R.drawable.jeel_omar, R.drawable.jeel_leila)
     } ?: R.drawable.ic_launcher_foreground
+    fun mentorSessionPhoto(mentorId: Int): Int {
+        val profileData = mentorProfiles
+            .firstOrNull { it.mentorId == mentorId }
+            ?.profileData.orEmpty()
+
+        val photoValue = runCatching {
+            JSONObject(profileData).optString("photo")
+        }.getOrNull()
+
+        return validProfilePhoto(photoValue)
+    }
     var photo by mutableIntStateOf(validProfilePhoto(initialProfile["photo"]))
     var photoOptions by mutableStateOf(false)
     var notice by mutableStateOf("")
@@ -215,6 +251,13 @@ private val initialProfile:Map<String,String> = emptyMap()
         notice=""
     }
     fun back(){
+        if (route == "book" && rescheduling) {
+            rescheduling = false
+            selectedSession?.let { booking ->
+                bookingNote = booking.bookingNote
+                bookingTopic = booking.bookingTopic
+            }
+        }
         if(route=="editProfile"&&editSnapshot.size==15){
             name=editSnapshot[0]
             email=editSnapshot[1]
