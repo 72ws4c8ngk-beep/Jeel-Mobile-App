@@ -49,16 +49,36 @@ internal fun ColumnScope.MentorDetailScreen(state:JeelUiState) {
                 selectedMentor.years.toString() to "Years of experience"
             )
         )
-        Heading("About ${selectedMentor.name.removePrefix("Dr. ").substringBefore(' ')}",18)
-        BodyText(selectedMentor.bio.ifBlank { "I help emerging professionals build confidence, explore their strengths, and turn their ambitions into a practical career plan." })
-        BodyText("Expect honest conversations, practical frameworks, and a clear next step after every session.")
-        Heading("Skills & expertise",18)
-        Chips(selectedMentor.tags+listOf("Roadmapping","Stakeholder communication"),""){
+        Heading("About ${selectedMentor.name.removePrefix("Dr. ").substringBefore(' ')}", 18)
+
+        BodyText(
+            selectedMentor.bio.ifBlank {
+                "No professional bio added yet."
+            }
+        )
+
+        Heading("Skills & expertise", 18)
+
+        val savedSkills = mentorProfiles
+            .firstOrNull { it.mentorId == selectedRoomMentorId }
+            ?.savedExpertise()
+            .orEmpty()
+
+        if (savedSkills.isNotEmpty()) {
+            Chips(savedSkills, "") {}
+        } else {
+            BodyText("No skills added yet.")
         }
-        Heading("Areas of mentorship",18)
-        Panel{
-            Detail("◎","Career direction","From your current interests to your next career step")
-            Detail("▣","Professional growth","CV reviews, interviews and leadership")
+        Heading("Areas of mentorship", 18)
+
+        if (selectedMentor.tags.isNotEmpty()) {
+            Panel {
+                selectedMentor.tags.forEach { topic ->
+                    BodyText("• $topic")
+                }
+            }
+        } else {
+            BodyText("No mentorship topics added yet.")
         }
         Heading("Reviews", 18)
 
