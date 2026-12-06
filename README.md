@@ -15,6 +15,8 @@
 
 | Date (2026) | Team member | Contribution | Pull request | Commit |
 | --- | --- | --- | --- | --- |
+| Nov 22 | Asayel Mohammed Albuainain | Add notification preferences and account settings | [#39](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/39) | [c8d4069](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/c8d4069) |
+| Nov 22 | Asayel Mohammed Albuainain | Show upcoming session and progress on mentee home | [#40](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/40) | [4d10622](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/4d10622) |
 | Nov 22 | Batool Ahmed Alabdullah | Update mentor details and filters | [#41](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/41) | [a8e5c53](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/a8e5c53) |
 | Nov 22 | Ragad Saad Al Rowaili | Update mentor home and edit profile screens | [#42](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/42) | [b799c85](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/b799c85) |
 | Nov 25 | Batool Ahmed Alabdullah | Improve mentor search and availability filters | [#43](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/43) | [5de8240](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/5de8240) |
