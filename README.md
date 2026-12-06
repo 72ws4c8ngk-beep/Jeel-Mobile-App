@@ -1,5 +1,27 @@
 # Jeel — Experience & Mentorship Platform
 
+## Milestone 5 Team Contributions
+
+| Date (2026) | Team member | Contribution | Pull request | Commit |
+| --- | --- | --- | --- | --- |
+| Nov 30 | Laila Ali Albadri | Fix session rescheduling, rejected sessions, and mentor profile images | [#48](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/48) | [cbdcc35](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/cbdcc35) |
+| Nov 30 | Aryam Fahad Almarri | Fix mentee profile images in mentor requests and dashboard | [#47](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/47) | [e2133ad](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/e2133ad) |
+| Dec 1 | Laila Ali Albadri | Improve reschedule success message styling | [#48](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/48) | [86873a9](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/86873a9) |
+| Dec 1 | Ghuyood Abdullah Aldrgam | Fix prefilled onboarding data | [#49](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/49) | [06fc01d](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/06fc01d) |
+| Dec 1 | Batool Ahmed Alabdullah | Connect mentor bio, skills, and mentorship topics to saved profile data | [#50](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/50) | [8d066a6](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/8d066a6) |
+| Dec 1 | Aryam Fahad Almarri | Fix mentee profile images in mentor sessions | [#51](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/51) | [79186dc](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/79186dc) |
+
+## Milestone 4 Team Contributions
+
+| Date (2026) | Team member | Contribution | Pull request | Commit |
+| --- | --- | --- | --- | --- |
+| Nov 22 | Batool Ahmed Alabdullah | Update mentor details and filters | [#41](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/41) | [a8e5c53](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/a8e5c53) |
+| Nov 22 | Ragad Saad Al Rowaili | Update mentor home and edit profile screens | [#42](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/42) | [b799c85](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/b799c85) |
+| Nov 25 | Batool Ahmed Alabdullah | Improve mentor search and availability filters | [#43](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/43) | [5de8240](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/5de8240) |
+| Nov 29 | Luluwah Abdullah Alyousif | Replace placeholder session and profile data | [#44](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/44) | [80f6d9f](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/80f6d9f) |
+| Nov 29 | Luluwah Abdullah Alyousif | Add private mentor session notes and persistence tests | [#45](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/45) | [b608fcf](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/b608fcf) |
+| Nov 30 | Ragad Saad Al Rowaili | Display the current week dynamically in mentor availability | [#46](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/pull/46) | [bf4b49a](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/bf4b49a) |
+
 ## Milestone 3 Team Contributions
 
 Each pull request shows the merged changes, and each commit link opens the implementation.
