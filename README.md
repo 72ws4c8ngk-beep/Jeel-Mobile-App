@@ -60,41 +60,48 @@ The platform helps younger generations receive practical guidance while allowing
 
 ## Core Features
 
-- User Registration and Login
-- Mentor and Mentee Profiles
-- Mentor Search and Matching
-- Mentorship Requests
-- Session Booking and Management
-- Challenge Submission
-- Action Plan and Progress Tracking
-- Ratings and Feedback
-- Notifications
+- Local registration, sign-in, and profile onboarding for mentors and mentees.
+- Mentor discovery with search, filters, and profile details.
+- Mentor availability, session booking, and mentorship request management.
+- Session details, rescheduling, and feedback.
+- Mentee goals, action items, and progress tracking.
+- In-app notifications and saved notification preferences.
+
+### Future Work
+
+- **Challenge Submission** is outside the scope of the current release.
 
 ## Technology Stack
 
 - **Language:** Kotlin
-- **UI Framework:** Jetpack Compose
+- **UI Framework:** Jetpack Compose and Material 3
+- **Local Database:** Room
+- **User Preferences:** Preferences DataStore
 - **IDE:** Android Studio
 - **Version Control:** Git and GitHub
-- **Backend / Database:** To be determined
 
 ## System Architecture
 
-Jeel is planned to follow the **MVVM (Model–View–ViewModel)** architecture, separating the user interface, application logic, and data management.
+Jeel is a single-activity Android app. `MainActivity` displays `JeelApp` using `setContent`. `JeelApp` handles the authentication flow and opens `JeelWorkspace`. The workspace selects the active screen and passes `JeelUiState` and event callbacks to the Compose screens.
 
-- **UI Layer:** Jetpack Compose screens and components.
-- **ViewModel Layer:** UI state and application logic.
-- **Repository Layer:** Data access and communication.
-- **Data Layer:** Local or remote data sources.
+User actions go from the screens to `JeelWorkspace`. `JeelRepository` reads and writes session data in Room through `JeelDao`. Session updates flow back to the workspace and refresh the UI. Notification preferences are stored in Preferences DataStore.
 
-Architecture Diagram: `docs/architecture.png` (planned).
+## How to Run
 
-## Planned Jetpack Components
+1. Clone the repository.
 
-- **Navigation Compose:** Screen navigation.
-- **ViewModel:** UI state management.
-- **StateFlow:** Reactive state updates.
-- **Room / DataStore:** Local storage and user preferences, if needed.
+   ```bash
+   git clone https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App.git
+   ```
+
+2. Open the `jeel` folder inside the cloned repository in Android Studio.
+3. Wait for Gradle sync and install the requested Android SDK if prompted.
+4. Select the `app` run configuration and an emulator or connected Android device.
+5. Click **Run**, then register as a mentor or mentee to try the app.
+
+## AI Use
+
+The team used AI tools to support design prompts, Jetpack Compose UI development, troubleshooting, and documentation review. See the [AI use log](docs/ai-use-log.md) for details.
 
 ## Course Information
 
