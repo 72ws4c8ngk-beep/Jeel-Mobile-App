@@ -98,6 +98,18 @@ User actions go from the screens to `JeelWorkspace`. `JeelRepository` reads and 
 3. Wait for Gradle sync and install the requested Android SDK if prompted.
 4. Select the `app` run configuration and an emulator or connected Android device.
 5. Click **Run**, then register as a mentor or mentee to try the app.
+   
+
+   ## Screenshots
+
+| Mentee Home | My Progress |
+| --- | --- |
+| <img src="docs/لقطة شاشة 2026-12-11 200532.png" alt="Mentee Home" width="220"> | <img src="docs/لقطة شاشة 2026-12-11 200548.png" alt="My Progress" width="220"> |
+
+| Book Session | Completed Sessions |
+| --- | --- |
+| <img src="docs/لقطة شاشة 2026-12-11 200635.png" alt="Book Session" width="220"> | <img src="docs/لقطة شاشة 2026-12-11 200733.png" alt="Completed Sessions" width="220"> |
+
 
 ## AI Use
 
