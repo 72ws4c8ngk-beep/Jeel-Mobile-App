@@ -17,7 +17,13 @@ internal fun ColumnScope.BookingScreen(
         PageHead(if(rescheduling) "RESCHEDULE YOUR SESSION" else "BOOK A SESSION",if(rescheduling) "Choose a new time" else "Make time for growth",::back)
         if(rescheduling) Info("Current appointment",sessionDate+" · "+sessionTime+" · 45 min on Zoom")
         Panel{
-            Person(selectedMentor.name,selectedMentor.job,selectedMentor.image)
+            Person(
+                name = selectedMentor.name,
+                job = selectedMentor.job,
+                image = selectedMentor.image,
+                photoUri = selectedMentor.photoUri,
+                avatarColorHex = selectedMentor.avatarColorHex
+            )
             Caption("45 min on Zoom · English")
         }
         Heading("Choose a date",18)

@@ -29,9 +29,11 @@ internal fun ColumnScope.RequestsScreen(state:JeelUiState) {
                 Section("Session Request", "• ${session.status}") {}
 
                 Person(
-                    menteeName,
-                    "Mentee",
-                    getMenteePhoto(session.menteeId)
+                    name = menteeName,
+                    job = "Mentee",
+                    image = getMenteePhoto(session.menteeId),
+                    photoUri = getMenteePhotoUri(session.menteeId),
+                    avatarColorHex = getMenteeAvatarColor(session.menteeId)
                 )
 
                 BodyText("Mentorship session")

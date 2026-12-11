@@ -29,7 +29,13 @@ internal fun ColumnScope.BookingConfirmationScreen(state:JeelUiState) {
         Heading(if(rescheduling) "Your session has been rescheduled." else if(bookingPending) "Waiting for mentor approval" else "Your session is booked.",25)
         BodyText(if(bookingPending) "Your request was sent. You will be notified when the mentor responds." else "Your mentorship session is confirmed. We look forward to seeing you on Zoom.")
         Panel{
-            Person(selectedMentor.name,selectedMentor.job,selectedMentor.image)
+            Person(
+                name = selectedMentor.name,
+                job = selectedMentor.job,
+                image = selectedMentor.image,
+                photoUri = selectedMentor.photoUri,
+                avatarColorHex = selectedMentor.avatarColorHex
+            )
             Badge(if(bookingPending) "Pending" else if(rescheduling) "Rescheduled" else "Confirmed")
             SessionDetails(sessionDate,sessionTime,currentSession)
         }

@@ -55,9 +55,11 @@ internal fun ColumnScope.RequestDetailScreen(state:JeelUiState) {
         )
         Panel {
             Person(
-                requestPerson,
-                "Mentee",
-                getMenteePhoto(selectedSession?.menteeId ?: 0)
+                name = requestPerson,
+                job = "Mentee",
+                image = getMenteePhoto(selectedSession.menteeId),
+                photoUri = getMenteePhotoUri(selectedSession.menteeId),
+                avatarColorHex = getMenteeAvatarColor(selectedSession.menteeId)
             )
 
             Badge(selectedSession?.status ?: "Unknown")

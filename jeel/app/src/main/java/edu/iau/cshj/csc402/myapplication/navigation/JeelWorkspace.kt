@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import edu.iau.cshj.csc402.myapplication.data.local.AvailabilityEntity
 import edu.iau.cshj.csc402.myapplication.data.local.SessionEntity
 import edu.iau.cshj.csc402.myapplication.data.local.encodeBookingDetails
+import kotlinx.coroutines.flow.collectLatest
 private fun timeToMinutes(time: String): Int? {
     return try {
         val parts = time.trim().uppercase().split(" ")
@@ -241,28 +242,76 @@ fun JeelWorkspace(
         }
     }
     LaunchedEffect(currentMentorId) {
+
         val mentorId = currentMentorId
 
         if (mentorId == null) {
+
             state.mentorSessions = emptyList()
             state.menteeNames = emptyMap()
             state.menteeProfiles = emptyMap()
+
         } else {
-            repository.getSessionsByMentor(mentorId).collect { sessions ->
-                state.mentorSessions = sessions
-                val names = mutableMapOf<Int, String>()
-                val profiles = mutableMapOf<Int, Map<String, String>>()
 
-                sessions.forEach { session ->
-                    val user = repository.getUserById(session.menteeId)
-                    names[session.menteeId] = user?.fullName ?: "Unknown Mentee"
-                    val json = runCatching { org.json.JSONObject(user?.profileData.orEmpty()) }.getOrNull()
-                    profiles[session.menteeId] = json?.keys()?.asSequence()?.associateWith { json.optString(it) }.orEmpty()
+            repository.getSessionsByMentor(mentorId)
+                .collectLatest { sessions ->
+
+                    state.mentorSessions = sessions
+
+                    val menteeIds = sessions
+                        .map { it.menteeId }
+                        .distinct()
+
+                    if (menteeIds.isEmpty()) {
+
+                        state.menteeNames = emptyMap()
+                        state.menteeProfiles = emptyMap()
+
+                    } else {
+
+                        val menteeFlows = menteeIds.map { id ->
+                            repository.observeUser(id)
+                        }
+
+                        combine(menteeFlows) { users ->
+
+                            val names = mutableMapOf<Int, String>()
+
+                            val profiles =
+                                mutableMapOf<Int, Map<String, String>>()
+
+                            users.forEachIndexed { index, user ->
+
+                                val id = menteeIds[index]
+
+                                names[id] = user?.fullName
+                                    ?: "Unknown Mentee"
+
+                                val json = runCatching {
+                                    org.json.JSONObject(
+                                        user?.profileData.orEmpty()
+                                    )
+                                }.getOrNull()
+
+                                profiles[id] = json
+                                    ?.keys()
+                                    ?.asSequence()
+                                    ?.associateWith { key ->
+                                        json.optString(key)
+                                    }
+                                    .orEmpty()
+                            }
+
+                            names to profiles
+
+                        }.collect { (names, profiles) ->
+
+                            state.menteeNames = names
+                            state.menteeProfiles = profiles
+
+                        }
+                    }
                 }
-
-                state.menteeNames = names
-                state.menteeProfiles = profiles
-            }
         }
     }
     LaunchedEffect(state.selectedRoomMentorId) {

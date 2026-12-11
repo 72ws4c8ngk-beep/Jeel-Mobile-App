@@ -169,12 +169,14 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
 
         if (nextSession != null) {
             SessionCard(
-                menteeNames[nextSession.menteeId] ?: "Mentee",
-                "Mentee",
-                "Mentorship session",
-                "Upcoming",
-                getMenteePhoto(nextSession.menteeId),
-                "${nextSession.sessionDate} · ${nextSession.sessionTime}"
+                name = menteeNames[nextSession.menteeId] ?: "Mentee",
+                job = "Mentee",
+                topic = "Mentorship session",
+                status = "Upcoming",
+                image = getMenteePhoto(nextSession.menteeId),
+                date = "${nextSession.sessionDate} · ${nextSession.sessionTime}",
+                photoUri = getMenteePhotoUri(nextSession.menteeId),
+                avatarColorHex = getMenteeAvatarColor(nextSession.menteeId)
             ) {
                 openSession(nextSession)
             }
@@ -196,9 +198,11 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
         if (nextRequest != null) {
             Panel {
                 Person(
-                    menteeNames[nextRequest.menteeId] ?: "Mentee",
-                    "Mentee",
-                    getMenteePhoto(nextRequest.menteeId)
+                    name = menteeNames[nextRequest.menteeId] ?: "Mentee",
+                    job = "Mentee",
+                    image = getMenteePhoto(nextRequest.menteeId),
+                    photoUri = getMenteePhotoUri(nextRequest.menteeId),
+                    avatarColorHex = getMenteeAvatarColor(nextRequest.menteeId)
                 )
 
                 Badge("Pending")

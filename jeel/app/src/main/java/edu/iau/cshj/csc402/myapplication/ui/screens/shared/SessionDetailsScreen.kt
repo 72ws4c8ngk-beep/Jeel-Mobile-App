@@ -43,7 +43,13 @@ internal fun ColumnScope.SessionDetailsScreen(state: JeelUiState) {
         val zoomReady = zoomMeetingLink.isNotEmpty()
         PageHead("SESSIONS · "+status.uppercase(),if(isMentor) "Guide the next step" else "Your session",::back)
         Panel {
-            Person(person, sessionCounterpartSubtitle, sessionCounterpartPhoto)
+            Person(
+                name = person,
+                job = sessionCounterpartSubtitle,
+                image = sessionCounterpartPhoto,
+                photoUri = sessionCounterpartPhotoUri,
+                avatarColorHex = sessionCounterpartAvatarColor
+            )
             Badge(status)
             SessionDetails(sessionDate,sessionTime,currentSession)
             Detail("▣","Meeting platform","Zoom")

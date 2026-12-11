@@ -26,7 +26,13 @@ internal fun ColumnScope.SessionReviewScreen(state:JeelUiState) {
     with(state){
         PageHead("SESSION COMPLETED","A little reflection",::back)
         Panel{
-            Person(sessionPerson.ifBlank { "Mentor" },sessionCounterpartSubtitle,sessionCounterpartPhoto)
+            Person(
+                name = sessionPerson.ifBlank { "Mentor" },
+                job = sessionCounterpartSubtitle,
+                image = sessionCounterpartPhoto,
+                photoUri = sessionCounterpartPhotoUri,
+                avatarColorHex = sessionCounterpartAvatarColor
+            )
             Badge("Completed")
             BodyText(currentSession)
             Caption("$sessionDate · $sessionTime")
