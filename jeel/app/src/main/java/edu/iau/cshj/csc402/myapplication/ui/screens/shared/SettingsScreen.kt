@@ -1,4 +1,5 @@
 package edu.iau.cshj.csc402.myapplication.ui.screens.shared
+
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -78,43 +79,55 @@ internal fun ColumnScope.SettingsScreen(
     }
 
     with(state) {
-        PageHead("JEEL","Settings",::back)
+        PageHead("JEEL", "Settings", ::back)
         BodyText("A few preferences to make Jeel feel right for you.")
-        if(LocalUiScene.current.state=="Saving") {
-            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp,color=Navy)
+
+        if (LocalUiScene.current.state == "Saving") {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(
+                    Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = Navy
+                )
                 Caption("Saving preferences…")
             }
         }
-        Heading("Language",18)
-        Picker("App language",language,listOf("English","العربية")) { language=it }
-        Heading("Notification preferences",18)
+
+        Heading("Language", 18)
+        Picker("App language", "English", listOf("English")) {}
+
+        Heading("Notification preferences", 18)
         Panel {
             ToggleRow("Session reminders", reminders) { enabled ->
                 if (preview) reminders = enabled
                 else savePreference(sessionRemindersKey, enabled)
             }
             Caption("Push and email reminders for your next Zoom session.")
-            HorizontalDivider(color=Edge)
+            HorizontalDivider(color = Edge)
             ToggleRow("Request and booking updates", updates) { enabled ->
                 if (preview) updates = enabled
                 else savePreference(bookingUpdatesKey, enabled)
             }
             Caption("Booking confirmations and accepted or rejected requests.")
         }
+
         errorMessage?.let { Caption(it) }
-        Heading("Account settings",18)
+
+        Heading("Account settings", 18)
         Panel {
-            Detail("✉","Email",email)
+            Detail("✉", "Email", email)
             SettingsRow("Password", "Update your account password") {
                 passwordChanged = false
                 showPasswordDialog = true
             }
             if (passwordChanged) Caption("Password updated successfully.")
-            HorizontalDivider(color=Edge)
-            SettingsRow("Privacy", "View how Jeel handles your data") { go("privacy") }
+            HorizontalDivider(color = Edge)
+            SettingsRow("Privacy", "View how Jeel handles your data") {
+                go("privacy")
+            }
         }
-        DangerButton("Logout") { confirmation="logout" }
+
+        DangerButton("Logout") { confirmation = "logout" }
         Caption("Jeel 1.0 · Guidance for every generation")
     }
 }
@@ -151,7 +164,6 @@ private fun ChangePasswordDialog(
                         current.isEmpty() -> "Enter your current password."
                         replacement.length < 8 -> "Use at least 8 characters."
                         replacement != confirmation -> "The new passwords do not match."
-                        replacement == current -> "Choose a different new password."
                         else -> null
                     }
                     if (error == null) {
