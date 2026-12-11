@@ -35,6 +35,7 @@ internal fun ColumnScope.RequestDetailScreen(state:JeelUiState) {
             return@with
         }
         val rawNotes = selectedSession.notes
+        var zoomLinkError by remember { mutableStateOf(false) }
         LaunchedEffect(selectedSession.sessionId) {
             zoomMeetingLink = selectedSession.zoomMeetingLink
         }
@@ -91,18 +92,36 @@ internal fun ColumnScope.RequestDetailScreen(state:JeelUiState) {
 
             OutlinedTextField(
                 value = zoomMeetingLink,
-                onValueChange = { zoomMeetingLink = it },
+                onValueChange = {
+                    zoomMeetingLink = it
+                    if (it.isNotBlank()) {
+                        zoomLinkError = false
+                    }
+                },
                 label = { androidx.compose.material3.Text("Paste Zoom meeting link") },
                 placeholder = {
                     androidx.compose.material3.Text("https://zoom.us/j/...")
+                },
+                isError = zoomLinkError,
+                supportingText = {
+                    if (zoomLinkError) {
+                        androidx.compose.material3.Text(
+                            "Please enter a Zoom meeting link."
+                        )
+                    }
                 },
                 singleLine = true,
                 modifier = androidx.compose.ui.Modifier.fillMaxWidth()
             )
         }
         if (selectedSession?.status == "Pending") {
-            Action("✓ Accept request"){
-                confirmation="accept"
+            Action("✓ Accept request") {
+                if (zoomMeetingLink.isBlank()) {
+                    zoomLinkError = true
+                } else {
+                    zoomLinkError = false
+                    confirmation = "accept"
+                }
             }
             DangerButton("Reject request"){
                 confirmation="reject"
