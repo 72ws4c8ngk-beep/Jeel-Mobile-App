@@ -331,6 +331,9 @@ internal class JeelUiState(
     var filterArea by mutableStateOf("All expertise")
     var filterIndustry by mutableStateOf("All industries")
     var filterSkills by mutableStateOf("Any")
+    var customFilterArea by mutableStateOf("")
+    var customFilterIndustry by mutableStateOf("")
+    var customFilterSkill by mutableStateOf("")
     var filterAvailability by mutableStateOf("Any time")
     var filterRating by mutableStateOf("Any")
     var query by mutableStateOf("")
@@ -579,7 +582,42 @@ internal class JeelUiState(
 
     fun filtered(): List<IndexedValue<Mentor>> =
         mentors.withIndex().toList()
+    private fun filterOptions(
+        defaultValue: String,
+        values: List<String>
+    ): List<String> =
+        listOf(defaultValue) + values
+            .map { it.trim() }
+            .filter {
+                it.isNotBlank() &&
+                        !it.equals("Other", ignoreCase = true) &&
+                        !it.equals(defaultValue, ignoreCase = true)
+            }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+            .sortedBy { it.lowercase(Locale.ROOT) }
 
+    val expertiseOptions: List<String>
+        get() = filterOptions(
+            "All expertise",
+            mentorProfiles.map { it.specialization }
+        )
+
+    val industryOptions: List<String>
+        get() = filterOptions(
+            "All industries",
+            mentorProfiles.map { mentor ->
+                runCatching {
+                    JSONObject(mentor.profileData)
+                        .optString("industry")
+                }.getOrDefault("")
+            }
+        )
+
+    val skillOptions: List<String>
+        get() = filterOptions(
+            "Any",
+            mentorProfiles.flatMap { it.savedExpertise() }
+        )
     val hasActiveMentorFilters: Boolean
         get() = filterArea != "All expertise" ||
                 filterIndustry != "All industries" ||
@@ -591,6 +629,9 @@ internal class JeelUiState(
         filterArea = "All expertise"
         filterIndustry = "All industries"
         filterSkills = "Any"
+        customFilterArea = ""
+        customFilterIndustry = ""
+        customFilterSkill = ""
         filterAvailability = "Any time"
         filterRating = "Any"
         query = ""
@@ -690,19 +731,12 @@ internal class JeelUiState(
             val matchesArea = when (filterArea) {
                 "All expertise" -> true
 
-                "Product" -> mentor.specialization.contains(
-                    "Product", ignoreCase = true
-                )
+                "Other" -> customFilterArea.isNotBlank() &&
+                        mentor.specialization.trim().equals(
+                            customFilterArea.trim(), ignoreCase = true
+                        )
 
-                "Design" -> mentor.specialization.contains(
-                    "Design", ignoreCase = true
-                )
-
-                "Data" -> mentor.specialization.contains(
-                    "Data", ignoreCase = true
-                )
-
-                else -> mentor.specialization.equals(
+                else -> mentor.specialization.trim().equals(
                     filterArea, ignoreCase = true
                 )
             }
@@ -714,17 +748,35 @@ internal class JeelUiState(
                 else -> true
             }
 
-            val matchesSkills =
-                filterSkills == "Any" ||
-                        mentorSkills.contains(filterSkills, ignoreCase = true)
+            val matchesSkills = when (filterSkills) {
+                "Any" -> true
+
+                "Other" -> customFilterSkill.isNotBlank() &&
+                        mentor.savedExpertise().any {
+                            it.equals(customFilterSkill.trim(), ignoreCase = true)
+                        }
+
+                else -> mentor.savedExpertise().any {
+                    it.equals(filterSkills, ignoreCase = true)
+                }
+            }
 
             val mentorIndustry = runCatching {
                 JSONObject(mentor.profileData).optString("industry", "")
             }.getOrDefault("")
 
-            val matchesIndustry =
-                filterIndustry == "All industries" ||
-                        mentorIndustry.equals(filterIndustry, ignoreCase = true)
+            val matchesIndustry = when (filterIndustry) {
+                "All industries" -> true
+
+                "Other" -> customFilterIndustry.isNotBlank() &&
+                        mentorIndustry.trim().equals(
+                            customFilterIndustry.trim(), ignoreCase = true
+                        )
+
+                else -> mentorIndustry.trim().equals(
+                    filterIndustry, ignoreCase = true
+                )
+            }
 
             val matchesAvailability =
                 filterAvailability == "Any time" ||

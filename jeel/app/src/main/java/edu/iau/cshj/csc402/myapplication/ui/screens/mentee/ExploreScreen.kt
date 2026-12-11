@@ -32,7 +32,7 @@ internal fun ColumnScope.ExploreScreen(state: JeelUiState) {
         }
 
         Chips(
-            listOf("All expertise", "Product", "Design", "Data"),
+            expertiseOptions,
             filterArea
         ) {
             filterArea = it

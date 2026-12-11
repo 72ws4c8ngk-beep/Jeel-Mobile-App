@@ -33,42 +33,51 @@ internal fun ColumnScope.FilterScreen(state: JeelUiState) {
         Heading("Expertise", 18)
 
         Chips(
-            listOf(
-                "All expertise",
-                "Product strategy",
-                "UX & design",
-                "Data & analytics",
-                "Leadership",
-                "Finance"
-            ),
+            expertiseOptions + "Other",
             filterArea
         ) {
             filterArea = it
             filterStatus = ""
         }
 
+        if (filterArea == "Other") {
+            EditBox("Enter your expertise", customFilterArea) {
+                customFilterArea = it
+                filterStatus = ""
+            }
+        }
+
         Picker(
             "Industry",
             filterIndustry,
-            listOf(
-                "All industries",
-                "Technology & digital products",
-                "Healthcare",
-                "Education"
-            )
+            industryOptions + "Other"
         ) {
             filterIndustry = it
             filterStatus = ""
         }
 
+        if (filterIndustry == "Other") {
+            EditBox("Enter your industry", customFilterIndustry) {
+                customFilterIndustry = it
+                filterStatus = ""
+            }
+        }
+
         Heading("Skills", 18)
 
         Chips(
-            listOf("Any", "Roadmapping", "Communication", "Leadership"),
+            skillOptions + "Other",
             filterSkills
         ) {
             filterSkills = it
             filterStatus = ""
+        }
+
+        if (filterSkills == "Other") {
+            EditBox("Enter your skill", customFilterSkill) {
+                customFilterSkill = it
+                filterStatus = ""
+            }
         }
 
         Heading("Availability", 18)
