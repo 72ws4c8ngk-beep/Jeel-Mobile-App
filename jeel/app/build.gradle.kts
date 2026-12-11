@@ -40,6 +40,9 @@ android {
 }
 
 dependencies {
+
+    implementation("io.coil-kt.coil3:coil-compose:3.3.0")
+
     // Jetpack Compose
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
