@@ -1,5 +1,11 @@
 # Jeel — Experience & Mentorship Platform
 
+## Final Submission
+
+| Date | Team member | Contribution | Commit |
+| --- | --- | --- | --- |
+| Dec 11, 2026 | Asayel Mohammed Albuainain | Upload the final JEEL report (PDF) to `docs/` | [8973cb9](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/8973cb950e0b0e0d899cf4b045e17ab7c9157b5f) |
+
 ## Milestone 5 Team Contributions
 
 | Date (2026) | Team member | Contribution | Pull request | Commit |
