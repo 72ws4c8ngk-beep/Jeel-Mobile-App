@@ -219,12 +219,22 @@ internal fun ColumnScope.MenteeHomeScreen(
             }
 
             SessionCard(
-                mentor?.fullName ?: "Mentor",
-                mentor?.specialization ?: "Mentorship",
-                "Mentorship session",
-                "Upcoming",
-                R.drawable.jeel_omar,
-                "${upcomingSession.sessionDate} · ${upcomingSession.sessionTime}"
+                name = mentor?.fullName ?: "Mentor",
+
+                job = mentor?.specialization ?: "Mentorship",
+
+                topic = "Mentorship session",
+
+                status = "Upcoming",
+
+                image = mentorSessionPhoto(upcomingSession.mentorId),
+
+                date = "${upcomingSession.sessionDate} · ${upcomingSession.sessionTime}",
+
+                photoUri = mentorSessionPhotoUri(upcomingSession.mentorId),
+
+                avatarColorHex = mentorSessionAvatarColor(upcomingSession.mentorId)
+
             ) {
                 openSession(upcomingSession)
             }

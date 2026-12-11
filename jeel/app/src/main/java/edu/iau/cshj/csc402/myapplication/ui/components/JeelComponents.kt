@@ -301,10 +301,23 @@ internal fun profileAvatarColor(hex: String): Color? {
 // ==============================
 
 @Composable
-internal fun Person(name: String, job: String, image: Int) {
+internal fun Person(
+    name: String,
+    job: String,
+    image: Int,
+    photoUri: String? = null,
+    avatarColorHex: String = ""
+) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Avatar(image)
+
+        Avatar(
+            image = image,
+            photoUri = photoUri,
+            avatarColor = profileAvatarColor(avatarColorHex)
+        )
+
         Spacer(Modifier.width(12.dp))
+
         Column(Modifier.weight(1f)) {
             Text(name, color = Navy, fontSize = 14.sp)
             Text(job, color = Slate, fontSize = 11.sp, lineHeight = 16.sp)
@@ -337,14 +350,22 @@ internal fun ProfileHero(
     name: String,
     subtitle: String,
     image: Int,
-    badge: String
+    badge: String,
+    photoUri: String? = null,
+    avatarColorHex: String = ""
 ) {
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Avatar(image, 76)
+        Avatar(
+            image = image,
+            size = 76,
+            photoUri = photoUri,
+            avatarColor = profileAvatarColor(avatarColorHex)
+        )
+
         Heading(name, 23)
         Caption(subtitle)
         Badge(badge)
@@ -404,7 +425,13 @@ internal fun Stats(items: List<Pair<String, String>>) {
 internal fun MentorCard(m: Mentor, click: () -> Unit) {
     Box(Modifier.clickable(onClick = click)) {
         Panel {
-            Person(m.name, m.job, m.image)
+            Person(
+                name = m.name,
+                job = m.job,
+                image = m.image,
+                photoUri = m.photoUri,
+                avatarColorHex = m.avatarColorHex
+            )
 
             Row(
                 Modifier.fillMaxWidth(),
@@ -435,6 +462,8 @@ internal fun SessionCard(
     status: String,
     image: Int,
     date: String,
+    photoUri: String? = null,
+    avatarColorHex: String = "",
     click: () -> Unit
 ) {
     Box(Modifier.clickable(onClick = click)) {
@@ -450,10 +479,18 @@ internal fun SessionCard(
                     color = Navy,
                     fontWeight = FontWeight.SemiBold
                 )
+
                 Badge(status)
             }
 
-            Person(name, job, image)
+            Person(
+                name = name,
+                job = job,
+                image = image,
+                photoUri = photoUri,
+                avatarColorHex = avatarColorHex
+            )
+
             Heading(topic, 16)
             Caption("▦ $date")
         }

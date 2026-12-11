@@ -24,7 +24,14 @@ internal fun ColumnScope.MentorDetailScreen(state:JeelUiState) {
                 Text(if(mentorIndex in savedMentors)"★" else "☆",fontSize=25.sp)
             }
         })
-        ProfileHero(selectedMentor.name,selectedMentor.job,selectedMentor.image,"Verified mentor")
+        ProfileHero(
+            name = selectedMentor.name,
+            subtitle = selectedMentor.job,
+            image = selectedMentor.image,
+            badge = "Verified mentor",
+            photoUri = selectedMentor.photoUri,
+            avatarColorHex = selectedMentor.avatarColorHex
+        )
         Chips(listOf(selectedMentor.area,"${selectedMentor.years} years of experience"),""){
         }
         val mentorReviews = selectedMentorSessions.filter { it.rating != null }

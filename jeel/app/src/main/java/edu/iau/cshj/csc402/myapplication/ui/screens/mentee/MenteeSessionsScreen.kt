@@ -38,12 +38,23 @@ internal fun ColumnScope.MenteeSessionsScreen(state: JeelUiState) {
             }
 
             SessionCard(
-                mentor?.fullName ?: "Mentor",
-                mentor?.specialization ?: "Mentorship",
-                "Mentorship session",
-                if (booking.status == "Accepted") "Upcoming" else booking.status,
-                mentorSessionPhoto(booking.mentorId),
-                "${booking.sessionDate} · ${booking.sessionTime}"
+                name = mentor?.fullName ?: "Mentor",
+
+                job = mentor?.specialization ?: "Mentorship",
+
+                topic = "Mentorship session",
+
+                status = if (booking.status == "Accepted")
+                    "Upcoming" else booking.status,
+
+                image = mentorSessionPhoto(booking.mentorId),
+
+                date = "${booking.sessionDate} · ${booking.sessionTime}",
+
+                photoUri = mentorSessionPhotoUri(booking.mentorId),
+
+                avatarColorHex = mentorSessionAvatarColor(booking.mentorId)
+
             ) {
                 openSession(booking)
             }

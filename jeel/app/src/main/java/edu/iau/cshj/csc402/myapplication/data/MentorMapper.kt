@@ -42,16 +42,30 @@ internal fun MentorProfile.toDisplayMentor(): Mentor {
 
     return Mentor(
         name = fullName,
+
         job = details?.optString("job")
             ?.ifBlank { details.optString("jobTitle") }
             ?.ifBlank { "Mentor" } ?: "Mentor",
+
         area = specialization,
+
         years = yearsOfExperience,
+
         rating = rating.toString(),
+
         image = details?.optString("photo")
             ?.toIntOrNull() ?: R.drawable.jeel_omar,
+
         tags = topics,
+
         available = hasAvailability,
-        bio = savedBio
+
+        bio = savedBio,
+
+        photoUri = details?.optString("photoUri")
+            ?.takeIf { it.isNotBlank() },
+
+        avatarColorHex = details?.optString("avatarColor")
+            .orEmpty()
     )
 }

@@ -27,13 +27,26 @@ internal fun ColumnScope.MentorSessionsScreen(state: JeelUiState) {
         sessions.forEach { booking ->
             val mentor = mentorProfiles.firstOrNull { it.mentorId == booking.mentorId }
             SessionCard(
-                menteeNames[booking.menteeId] ?: "Mentee",
-                "Mentee",
-                "Mentorship session",
-                if (booking.status == "Accepted") "Upcoming" else booking.status,
+                name = menteeNames[booking.menteeId] ?: "Mentee",
+
+                job = "Mentee",
+
+                topic = "Mentorship session",
+
+                status = if (booking.status == "Accepted")
+                    "Upcoming" else booking.status,
+
                 image = getMenteePhoto(booking.menteeId),
-                "${booking.sessionDate} · ${booking.sessionTime}"
-            ) { openSession(booking) }
+
+                date = "${booking.sessionDate} · ${booking.sessionTime}",
+
+                photoUri = getMenteePhotoUri(booking.menteeId),
+
+                avatarColorHex = getMenteeAvatarColor(booking.menteeId)
+
+            ) {
+                openSession(booking)
+            }
         }
     }
 }
