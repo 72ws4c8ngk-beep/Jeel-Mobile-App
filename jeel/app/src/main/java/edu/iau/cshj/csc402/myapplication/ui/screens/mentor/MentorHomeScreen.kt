@@ -1,4 +1,3 @@
-
 package edu.iau.cshj.csc402.myapplication.ui.screens.mentor
 
 import edu.iau.cshj.csc402.myapplication.data.local.bookingNote
@@ -13,11 +12,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import edu.iau.cshj.csc402.myapplication.R
+
 import edu.iau.cshj.csc402.myapplication.navigation.JeelWorkspace
 import edu.iau.cshj.csc402.myapplication.state.JeelUiState
 import edu.iau.cshj.csc402.myapplication.ui.components.*
 import edu.iau.cshj.csc402.myapplication.ui.theme.*
+
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -42,6 +42,7 @@ private fun parseMentorSessionDateTime(
 
 @Composable
 internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
+
     with(state) {
 
         val completedSessions = mentorSessions.filter {
@@ -79,7 +80,9 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
             .filter { (_, dateTime) ->
                 !dateTime.before(now)
             }
-            .minByOrNull { (_, dateTime) -> dateTime }
+            .minByOrNull { (_, dateTime) ->
+                dateTime
+            }
             ?.first
 
         // Oldest pending request with a valid date
@@ -92,25 +95,47 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
                     booking to dateTime
                 }
             }
-            .minByOrNull { (_, dateTime) -> dateTime }
+            .minByOrNull { (_, dateTime) ->
+                dateTime
+            }
             ?.first
 
         PageHead(
             "JEEL · MENTOR",
             "Experience that matters",
             trailing = {
-                TextButton(onClick = { go("notifications") }) {
+                TextButton(
+                    onClick = {
+                        go("notifications")
+                    }
+                ) {
                     JeelOutlineIcon("notifications")
                 }
             }
         )
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
+        // Welcome header with updated profile photo
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+
+            Column(
+                Modifier.weight(1f)
+            ) {
                 Heading("Welcome back, $name", 23)
-                Caption("Your guidance is making a difference.")
+
+                Caption(
+                    "Your guidance is making a difference."
+                )
             }
-            Avatar(photo, 44)
+
+            // Gallery photo or selected avatar color
+            Avatar(
+                image = photo,
+                size = 44,
+                photoUri = photoUri,
+                avatarColor = profileAvatarColor(avatarColorHex)
+            )
         }
 
         Panel(Navy) {
@@ -188,8 +213,10 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
 
                 Action("Review request", secondary = true) {
                     selectedRequestId = nextRequest.sessionId
+
                     requestPerson =
                         menteeNames[nextRequest.menteeId] ?: "Mentee"
+
                     go("request")
                 }
             }
@@ -202,7 +229,10 @@ internal fun ColumnScope.MentorHomeScreen(state: JeelUiState) {
 
         Heading("Quick actions", 18)
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+
             Box(Modifier.weight(1f)) {
                 Action("Availability", secondary = true) {
                     go("availability")

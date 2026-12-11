@@ -1,18 +1,14 @@
 
 package edu.iau.cshj.csc402.myapplication.ui.screens.mentor
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import edu.iau.cshj.csc402.myapplication.R
+import androidx.compose.ui.tooling.preview.Preview
+import edu.iau.cshj.csc402.myapplication.navigation.JeelWorkspace
 import edu.iau.cshj.csc402.myapplication.state.JeelUiState
 import edu.iau.cshj.csc402.myapplication.ui.components.*
 import edu.iau.cshj.csc402.myapplication.ui.theme.*
@@ -35,42 +31,68 @@ internal fun ColumnScope.MentorEditProfileScreen(state: JeelUiState) {
     }
 
     with(draft) {
+
+        // Gallery photo picker
+        val pickProfilePhoto = rememberProfilePhotoPicker { uri ->
+            photoUri = uri
+            avatarColorHex = ""
+            photoOptions = false
+        }
+
         PageHead(
             "EDIT PROFILE · MENTOR",
             "Your experience, their possibility",
             state::back
         )
 
-        ProfileHero(
-            name,
-            professionalTitle,
-            photo,
-            "Editing your ${role.lowercase()} profile"
-        )
+        // Profile photo
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
 
-        TextButton(onClick = { photoOptions = !photoOptions }) {
-            Text("Change profile photo", color = Gold)
-        }
+            Avatar(
+                image = photo,
+                size = 76,
+                photoUri = photoUri,
+                avatarColor = profileAvatarColor(avatarColorHex)
+            )
 
-        if (photoOptions) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                listOf(
-                    R.drawable.jeel_aisha,
-                    R.drawable.jeel_omar,
-                    R.drawable.jeel_leila
-                ).forEach { image ->
-                    Box(
-                        Modifier.clickable {
-                            photo = image
-                            photoOptions = false
-                        }
-                    ) {
-                        Avatar(image, 48)
-                    }
+            Heading(name, 23)
+
+            Caption(professionalTitle)
+
+            Badge("Editing your ${role.lowercase()} profile")
+
+            TextButton(
+                onClick = {
+                    photoOptions = !photoOptions
                 }
+            ) {
+                Text(
+                    "Change profile photo",
+                    color = Gold
+                )
             }
         }
 
+        // Photo and color options
+        if (photoOptions) {
+            ProfileAvatarOptions(
+                selectedColor = avatarColorHex,
+                onColorSelected = { selected ->
+                    avatarColorHex = selected
+                    photoUri = null
+                    photoOptions = false
+                },
+                onChoosePhoto = {
+                    pickProfilePhoto()
+                }
+            )
+        }
+
+        // Personal information
         Heading("Personal information", 18)
 
         EditBox("Age", age) {
@@ -89,6 +111,7 @@ internal fun ColumnScope.MentorEditProfileScreen(state: JeelUiState) {
             location = it
         }
 
+        // Professional background
         Heading("Professional background", 18)
 
         EditBox("Professional title", professionalTitle) {
@@ -102,7 +125,8 @@ internal fun ColumnScope.MentorEditProfileScreen(state: JeelUiState) {
                 "Fintech",
                 "Technology",
                 "Education",
-                "Healthcare"
+                "Healthcare",
+                "Other"
             )
         ) {
             industry = it
@@ -116,6 +140,7 @@ internal fun ColumnScope.MentorEditProfileScreen(state: JeelUiState) {
             bio = it
         }
 
+        // Expertise and skills
         TagEditor(
             "Expertise & skills",
             "Add skill",
@@ -132,6 +157,7 @@ internal fun ColumnScope.MentorEditProfileScreen(state: JeelUiState) {
             expertise = it
         }
 
+        // Mentorship topics
         TagEditor(
             "Mentorship topics",
             "Add topic",
@@ -159,6 +185,7 @@ internal fun ColumnScope.MentorEditProfileScreen(state: JeelUiState) {
             "Keep your experience, expertise and mentorship topics up to date so mentees can find the right guidance."
         )
 
+        // Save changes
         Action(
             if (state.profileSaving) "Saving..." else "Save changes",
             enabled = !state.profileSaving
@@ -166,8 +193,23 @@ internal fun ColumnScope.MentorEditProfileScreen(state: JeelUiState) {
             state.saveProfile(draft)
         }
 
-        Action("Discard changes", secondary = true) {
+        // Discard changes
+        Action(
+            "Discard changes",
+            secondary = true
+        ) {
             state.confirmation = "discard"
         }
     }
+}
+
+@Preview(showBackground = true, widthDp = 412, heightDp = 892)
+@Composable
+private fun MentorEditProfileScreenPreview() {
+    JeelWorkspace(
+        "Mentor",
+        "",
+        "",
+        initialRoute = "editProfile"
+    ) {}
 }

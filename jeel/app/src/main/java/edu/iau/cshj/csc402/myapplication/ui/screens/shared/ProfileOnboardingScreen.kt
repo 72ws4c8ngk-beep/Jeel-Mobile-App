@@ -46,22 +46,46 @@ private fun MenteeOnboardingScreen(
     var description by rememberSaveable { mutableStateOf("") }
     var goal by rememberSaveable { mutableStateOf("") }
 
+    // Custom options
+    var customStudy by rememberSaveable { mutableStateOf("") }
+    var customUniversity by rememberSaveable { mutableStateOf("") }
+    var customInterest by rememberSaveable { mutableStateOf("") }
+    var customSkill by rememberSaveable { mutableStateOf("") }
+    var customTopic by rememberSaveable { mutableStateOf("") }
+
     var interests by rememberSaveable {
         mutableStateOf(emptyList<String>())
     }
+
     var skills by rememberSaveable {
         mutableStateOf(emptyList<String>())
     }
+
     var topics by rememberSaveable {
         mutableStateOf(emptyList<String>())
     }
 
+    // Profile photo
     var photo by rememberSaveable {
         mutableIntStateOf(R.drawable.jeel_aisha)
     }
 
+    var photoUri by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    var avatarColorHex by rememberSaveable {
+        mutableStateOf("#DCE9E2")
+    }
+
     var photoOptions by rememberSaveable {
         mutableStateOf(false)
+    }
+
+    val pickProfilePhoto = rememberProfilePhotoPicker { uri ->
+        photoUri = uri
+        avatarColorHex = ""
+        photoOptions = false
     }
 
     var showValidation by rememberSaveable {
@@ -104,11 +128,17 @@ private fun MenteeOnboardingScreen(
                     "Tell us where you are today. We'll help you find the right experience for what comes next."
                 )
 
+                // Profile photo
                 Column(
                     Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Avatar(photo, 76)
+                    Avatar(
+                        image = photo,
+                        size = 76,
+                        photoUri = photoUri,
+                        avatarColor = profileAvatarColor(avatarColorHex)
+                    )
 
                     TextButton(
                         onClick = { photoOptions = !photoOptions }
@@ -122,24 +152,17 @@ private fun MenteeOnboardingScreen(
                 }
 
                 if (photoOptions) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        listOf(
-                            R.drawable.jeel_aisha,
-                            R.drawable.jeel_omar,
-                            R.drawable.jeel_leila
-                        ).forEach { image ->
-                            Box(
-                                Modifier.clickable {
-                                    photo = image
-                                    photoOptions = false
-                                }
-                            ) {
-                                Avatar(image, 52)
-                            }
+                    ProfileAvatarOptions(
+                        selectedColor = avatarColorHex,
+                        onColorSelected = { selected ->
+                            avatarColorHex = selected
+                            photoUri = null
+                            photoOptions = false
+                        },
+                        onChoosePhoto = {
+                            pickProfilePhoto()
                         }
-                    }
+                    )
                 }
 
                 // Age - Required
@@ -181,7 +204,7 @@ private fun MenteeOnboardingScreen(
                     )
                 }
 
-                // Optional
+                // Field of study - Optional
                 Picker(
                     "Field of study",
                     study,
@@ -196,7 +219,13 @@ private fun MenteeOnboardingScreen(
                     study = it
                 }
 
-                // Optional
+                if (study == "Other") {
+                    EditBox("Enter your field of study", customStudy) {
+                        customStudy = it
+                    }
+                }
+
+                // University - Optional
                 Picker(
                     "University",
                     university,
@@ -209,6 +238,13 @@ private fun MenteeOnboardingScreen(
                     university = it
                 }
 
+                if (university == "Other") {
+                    EditBox("Enter your university", customUniversity) {
+                        customUniversity = it
+                    }
+                }
+
+                // Interests
                 Heading("Your interests", 18)
 
                 MultiChips(
@@ -216,11 +252,32 @@ private fun MenteeOnboardingScreen(
                         "Product management",
                         "Technology",
                         "UX design",
-                        "Entrepreneurship"
+                        "Entrepreneurship",
+                        "Other"
                     ),
                     interests
                 ) {
                     interests = it
+                }
+
+                if ("Other" in interests) {
+                    EditBox("Add your interest", customInterest) {
+                        customInterest = it
+                    }
+
+                    TextButton(
+                        onClick = {
+                            val value = customInterest.trim()
+
+                            if (value.isNotEmpty() && value !in interests) {
+                                interests = interests + value
+                            }
+
+                            customInterest = ""
+                        }
+                    ) {
+                        Text("Add interest", color = Gold)
+                    }
                 }
 
                 // Career Goal - Required
@@ -236,6 +293,7 @@ private fun MenteeOnboardingScreen(
                     )
                 }
 
+                // Skills to improve
                 Heading("Skills to improve", 18)
 
                 MultiChips(
@@ -243,13 +301,35 @@ private fun MenteeOnboardingScreen(
                         "Product thinking",
                         "Interview skills",
                         "Communication",
-                        "Leadership"
+                        "Leadership",
+                        "Other"
                     ),
                     skills
                 ) {
                     skills = it
                 }
 
+                if ("Other" in skills) {
+                    EditBox("Add your skill", customSkill) {
+                        customSkill = it
+                    }
+
+                    TextButton(
+                        onClick = {
+                            val value = customSkill.trim()
+
+                            if (value.isNotEmpty() && value !in skills) {
+                                skills = skills + value
+                            }
+
+                            customSkill = ""
+                        }
+                    ) {
+                        Text("Add skill", color = Gold)
+                    }
+                }
+
+                // Preferred mentorship topics
                 Heading("Preferred mentorship topics", 18)
 
                 MultiChips(
@@ -259,11 +339,32 @@ private fun MenteeOnboardingScreen(
                         "Interview preparation",
                         "Portfolio review",
                         "Networking",
-                        "Leadership"
+                        "Leadership",
+                        "Other"
                     ),
                     topics
                 ) {
                     topics = it
+                }
+
+                if ("Other" in topics) {
+                    EditBox("Add your topic", customTopic) {
+                        customTopic = it
+                    }
+
+                    TextButton(
+                        onClick = {
+                            val value = customTopic.trim()
+
+                            if (value.isNotEmpty() && value !in topics) {
+                                topics = topics + value
+                            }
+
+                            customTopic = ""
+                        }
+                    ) {
+                        Text("Add topic", color = Gold)
+                    }
                 }
 
                 // Optional
@@ -282,14 +383,48 @@ private fun MenteeOnboardingScreen(
                                 "role" to role,
                                 "age" to age,
                                 "studyStage" to studyStage,
-                                "fieldOfStudy" to study,
-                                "university" to university,
+
+                                "fieldOfStudy" to if (study == "Other")
+                                    customStudy.trim()
+                                else study,
+
+                                "university" to if (university == "Other")
+                                    customUniversity.trim()
+                                else university,
+
                                 "description" to description,
                                 "goal" to goal,
-                                "interests" to interests.joinToString(", "),
-                                "skills" to skills.joinToString(", "),
-                                "topics" to topics.joinToString(", "),
-                                "photo" to photo.toString()
+
+                                "interests" to (
+                                        interests.filterNot { it == "Other" } +
+                                                listOfNotNull(
+                                                    customInterest.trim().takeIf {
+                                                        "Other" in interests && it.isNotEmpty()
+                                                    }
+                                                )
+                                        ).distinct().joinToString(", "),
+
+                                "skills" to (
+                                        skills.filterNot { it == "Other" } +
+                                                listOfNotNull(
+                                                    customSkill.trim().takeIf {
+                                                        "Other" in skills && it.isNotEmpty()
+                                                    }
+                                                )
+                                        ).distinct().joinToString(", "),
+
+                                "topics" to (
+                                        topics.filterNot { it == "Other" } +
+                                                listOfNotNull(
+                                                    customTopic.trim().takeIf {
+                                                        "Other" in topics && it.isNotEmpty()
+                                                    }
+                                                )
+                                        ).distinct().joinToString(", "),
+
+                                "photo" to photo.toString(),
+                                "photoUri" to (photoUri ?: ""),
+                                "avatarColor" to avatarColorHex
                             )
                         )
                     }
@@ -319,12 +454,46 @@ private fun MentorOnboardingScreen(
     var experience by rememberSaveable { mutableStateOf("") }
     var description by rememberSaveable { mutableStateOf("") }
 
+    // Custom options
+    var customExpertise by rememberSaveable { mutableStateOf("") }
+    var customIndustry by rememberSaveable { mutableStateOf("") }
+    var customSkill by rememberSaveable { mutableStateOf("") }
+    var customTopic by rememberSaveable { mutableStateOf("") }
+
     var skills by rememberSaveable {
         mutableStateOf(emptyList<String>())
     }
+
     var topics by rememberSaveable {
         mutableStateOf(emptyList<String>())
     }
+
+    var skillOptions by rememberSaveable {
+        mutableStateOf(
+            listOf(
+                "Product strategy",
+                "Leadership",
+                "Roadmapping",
+                "Stakeholder communication",
+                "Other"
+            )
+        )
+    }
+
+    var topicOptions by rememberSaveable {
+        mutableStateOf(
+            listOf(
+                "Career roadmap",
+                "CV review",
+                "Interview preparation",
+                "Portfolio review",
+                "Networking",
+                "Leadership",
+                "Other"
+            )
+        )
+    }
+
     var days by rememberSaveable {
         mutableStateOf(emptyList<String>())
     }
@@ -332,8 +501,17 @@ private fun MentorOnboardingScreen(
     var times by rememberSaveable { mutableStateOf("") }
     var language by rememberSaveable { mutableStateOf("") }
 
+    // Profile photo
     var photo by rememberSaveable {
         mutableIntStateOf(R.drawable.jeel_omar)
+    }
+
+    var photoUri by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    var avatarColorHex by rememberSaveable {
+        mutableStateOf("#DCE9E2")
     }
 
     var photoOptions by rememberSaveable {
@@ -344,12 +522,19 @@ private fun MentorOnboardingScreen(
         mutableStateOf(false)
     }
 
+    val pickProfilePhoto = rememberProfilePhotoPicker { uri ->
+        photoUri = uri
+        avatarColorHex = ""
+        photoOptions = false
+    }
+
     val validAge = age.toIntOrNull()?.let { it > 0 } == true
 
     val canContinue =
         validAge &&
                 job.isNotBlank() &&
                 expertise.isNotBlank() &&
+                (expertise != "Other" || customExpertise.isNotBlank()) &&
                 experience.isNotBlank()
 
     BackHandler {
@@ -381,11 +566,17 @@ private fun MentorOnboardingScreen(
                     "Your experience can become someone else's turning point. Help mentees get to know you."
                 )
 
+                // Profile photo
                 Column(
                     Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Avatar(photo, 76)
+                    Avatar(
+                        image = photo,
+                        size = 76,
+                        photoUri = photoUri,
+                        avatarColor = profileAvatarColor(avatarColorHex)
+                    )
 
                     TextButton(
                         onClick = { photoOptions = !photoOptions }
@@ -399,24 +590,17 @@ private fun MentorOnboardingScreen(
                 }
 
                 if (photoOptions) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        listOf(
-                            R.drawable.jeel_aisha,
-                            R.drawable.jeel_omar,
-                            R.drawable.jeel_leila
-                        ).forEach { image ->
-                            Box(
-                                Modifier.clickable {
-                                    photo = image
-                                    photoOptions = false
-                                }
-                            ) {
-                                Avatar(image, 52)
-                            }
+                    ProfileAvatarOptions(
+                        selectedColor = avatarColorHex,
+                        onColorSelected = { selected ->
+                            avatarColorHex = selected
+                            photoUri = null
+                            photoOptions = false
+                        },
+                        onChoosePhoto = {
+                            pickProfilePhoto()
                         }
-                    }
+                    )
                 }
 
                 // Age - Required
@@ -456,21 +640,38 @@ private fun MentorOnboardingScreen(
                     listOf(
                         "Product strategy",
                         "UX & design",
-                        "Data & analytics"
+                        "Data & analytics",
+                        "Other"
                     )
                 ) {
                     expertise = it
                 }
 
-                if (showValidation && expertise.isBlank()) {
+                if (expertise == "Other") {
+                    EditBox("Enter your expertise", customExpertise) {
+                        customExpertise = it
+                    }
+                }
+
+                if (
+                    showValidation &&
+                    (
+                            expertise.isBlank() ||
+                                    (expertise == "Other" && customExpertise.isBlank())
+                            )
+                ) {
                     Text(
-                        "Please select your expertise",
+                        if (expertise == "Other") {
+                            "Please enter your expertise"
+                        } else {
+                            "Please select your expertise"
+                        },
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 12.sp
                     )
                 }
 
-                // Optional
+                // Industry - Optional
                 Picker(
                     "Industry",
                     industry,
@@ -478,10 +679,17 @@ private fun MentorOnboardingScreen(
                         "Fintech",
                         "Technology",
                         "Education",
-                        "Healthcare"
+                        "Healthcare",
+                        "Other"
                     )
                 ) {
                     industry = it
+                }
+
+                if (industry == "Other") {
+                    EditBox("Enter your industry", customIndustry) {
+                        customIndustry = it
+                    }
                 }
 
                 // Years of Experience - Required
@@ -511,36 +719,75 @@ private fun MentorOnboardingScreen(
                     description = it
                 }
 
+                // Your skills
                 Heading("Your skills", 18)
 
                 MultiChips(
-                    listOf(
-                        "Product strategy",
-                        "Leadership",
-                        "Roadmapping",
-                        "Stakeholder communication"
-                    ),
+                    skillOptions,
                     skills
                 ) {
                     skills = it
                 }
 
+                if ("Other" in skills) {
+                    EditBox("Add your skill", customSkill) {
+                        customSkill = it
+                    }
+
+                    TextButton(
+                        onClick = {
+                            val value = customSkill.trim()
+
+                            if (value.isNotEmpty()) {
+                                if (value !in skillOptions) {
+                                    skillOptions = skillOptions + value
+                                }
+
+                                skills = (skills + value).distinct()
+                            }
+
+                            customSkill = ""
+                        }
+                    ) {
+                        Text("Add skill", color = Gold)
+                    }
+                }
+
+                // Mentorship topics
                 Heading("Mentorship topics", 18)
 
                 MultiChips(
-                    listOf(
-                        "Career roadmap",
-                        "CV review",
-                        "Interview preparation",
-                        "Portfolio review",
-                        "Networking",
-                        "Leadership"
-                    ),
+                    topicOptions,
                     topics
                 ) {
                     topics = it
                 }
 
+                if ("Other" in topics) {
+                    EditBox("Add your topic", customTopic) {
+                        customTopic = it
+                    }
+
+                    TextButton(
+                        onClick = {
+                            val value = customTopic.trim()
+
+                            if (value.isNotEmpty()) {
+                                if (value !in topicOptions) {
+                                    topicOptions = topicOptions + value
+                                }
+
+                                topics = (topics + value).distinct()
+                            }
+
+                            customTopic = ""
+                        }
+                    ) {
+                        Text("Add topic", color = Gold)
+                    }
+                }
+
+                // Availability
                 Heading("Your availability", 18)
 
                 MultiChips(
@@ -586,18 +833,45 @@ private fun MentorOnboardingScreen(
                             mapOf(
                                 "fullName" to fullName,
                                 "role" to role,
-                                "specialization" to expertise,
+
+                                "specialization" to if (expertise == "Other")
+                                    customExpertise.trim()
+                                else expertise,
+
                                 "age" to age,
                                 "jobTitle" to job,
-                                "industry" to industry,
+
+                                "industry" to if (industry == "Other")
+                                    customIndustry.trim()
+                                else industry,
+
                                 "experience" to experience,
                                 "description" to description,
-                                "skills" to skills.joinToString(", "),
-                                "topics" to topics.joinToString(", "),
+
+                                "skills" to (
+                                        skills.filterNot { it == "Other" } +
+                                                listOfNotNull(
+                                                    customSkill.trim().takeIf {
+                                                        "Other" in skills && it.isNotEmpty()
+                                                    }
+                                                )
+                                        ).distinct().joinToString(", "),
+
+                                "topics" to (
+                                        topics.filterNot { it == "Other" } +
+                                                listOfNotNull(
+                                                    customTopic.trim().takeIf {
+                                                        "Other" in topics && it.isNotEmpty()
+                                                    }
+                                                )
+                                        ).distinct().joinToString(", "),
+
                                 "days" to days.joinToString(", "),
                                 "times" to times,
                                 "language" to language,
-                                "photo" to photo.toString()
+                                "photo" to photo.toString(),
+                                "photoUri" to (photoUri ?: ""),
+                                "avatarColor" to avatarColorHex
                             )
                         )
                     }
