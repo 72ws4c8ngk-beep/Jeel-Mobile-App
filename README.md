@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | Dec 11, 2026 | Asayel Mohammed Albuainain | Upload the final JEEL report (PDF) to `docs/` | [8973cb9](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/8973cb950e0b0e0d899cf4b045e17ab7c9157b5f) |
 | Dec 12, 2026 | Asayel Mohammed Albuainain | Upload the final JEEL app demo video to `docs/` | [67ad19d](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/67ad19decc3e14f2b66cd6b2d271791bf30385df) |
+| Dec 12, 2026 | Asayel Mohammed Albuainain | Upload the final JEEL project ZIP (`CSC402_Team1_Jeel_Final.zip`) | [07cab4a](https://github.com/72ws4c8ngk-beep/Jeel-Mobile-App/commit/07cab4a436b46d50e38adacc34765be6a61eff25) |
 ## Milestone 5 Team Contributions
 
 | Date (2026) | Team member | Contribution | Pull request | Commit |
